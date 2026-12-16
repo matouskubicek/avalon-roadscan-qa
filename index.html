@@ -116,9 +116,9 @@
   </header>
 
   <!-- Floating Toast Message Box -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 max-w-md bg-[#111827] border border-[#06b6d4] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 hidden">
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 max-w-md bg-[#111827] border border-[#06b6d4] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
     <span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0"></span>
-    <p id="toastText" class="text-xs sm:text-sm font-medium">Exported locked operator test (50 frames, 117.7 MB)!</p>
+    <p id="toastText" class="text-xs sm:text-sm font-medium">Loaded 50 frames from AVALON_Roadscan_QA_Calibration_A.html!</p>
   </div>
 
   <!-- ========================================================= -->
@@ -182,7 +182,7 @@
 
     <!-- 1B. ACTIVE EXAM SCREEN -->
     <section id="examActiveScreen" class="space-y-3 hidden">
-      <!-- Compact Single-Row Frame & Navigation Bar (No progress bar, half-height compact jump pills inline) -->
+      <!-- Compact Single-Row Frame & Navigation Bar -->
       <div class="bg-[#111827] border border-[#1e293b] rounded-xl px-3.5 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-xs sm:text-sm font-extrabold text-white">
@@ -225,9 +225,9 @@
             <div id="examZoomStage" class="relative w-full origin-top-left transition-transform duration-75" style="transform: translate(0px, 0px) scale(1);">
               <img id="examRoadImg" src="" alt="Roadscan 2D frame" class="w-full h-auto block pointer-events-none">
               <div id="examMissingImagePrompt" class="hidden py-16 px-6 text-center space-y-2">
-                <p class="text-sm font-bold text-amber-300">Image file not loaded yet in this preview</p>
+                <p class="text-sm font-bold text-amber-300">Image file not found in ./images/</p>
                 <p class="text-xs font-mono text-slate-400">Expected filename: <span id="examMissingFilenameLabel" class="text-white font-bold"></span></p>
-                <p class="text-xs text-slate-400">Switch to <strong class="text-[#06b6d4]">Trainer Box Editor</strong> in the top right and upload your scans to bind the photos automatically.</p>
+                <p class="text-xs text-slate-400">Ensure <code class="text-cyan-300">images/<span id="examMissingFilenamePath"></span></code> is uploaded in your repository.</p>
               </div>
               <svg id="examSvgOverlay" class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             </div>
@@ -314,7 +314,6 @@
     const DRAFT_STORAGE_KEY = "avalon_qa_box_trainer_v6";
     const IDB_DB_NAME = "avalon_qa_box_trainer_db";
     const IDB_STORE_NAME = "drafts";
-    const GDRIVE_FOLDER_STORAGE_KEY = "avalon_qa_gdrive_folder_url";
     const EXAM_LANG_STORAGE_KEY = "avalon_qa_exam_lang";
     const IS_LOCKED = typeof IS_LOCKED_OPERATOR_EXAM !== "undefined" && IS_LOCKED_OPERATOR_EXAM === true;
     const USE_EXTERNAL_IMAGES = typeof USE_EXTERNAL_IMAGES_FOLDER !== "undefined" && USE_EXTERNAL_IMAGES_FOLDER === true;
@@ -330,180 +329,75 @@
 
     const UI_STRINGS = {
       en: {
-        attempt: "Attempt",
-        eyebrow: "Mandatory Operator QA Calibration",
-        subtitle: "Evaluate real 2D road scan imagery from the Inspech workspace according to project annotation rules.",
+        attempt: "Attempt", eyebrow: "Mandatory Operator QA Calibration", subtitle: "Evaluate real 2D road scan imagery from the Inspech workspace according to project annotation rules.",
         rulesHeading: "Calibration Rules",
         rule1: 'You will evaluate <strong class="text-white">20 randomly sampled road frames</strong>. Use zoom controls or mouse wheel + drag to inspect both the wheel paths and the <strong class="text-white">outer pavement edges</strong>.',
         rule2: '<strong class="text-white">Instant Lock &amp; "Keep Searching" Rule:</strong> Confirmed answers lock immediately. If your picks are valid but a main distress is still missing, you get <strong class="text-white">1 second-look chance</strong> (<span class="text-amber-300 font-semibold">Keep Searching</span>) to inspect again—do not guess blindly.',
         rule3: '<strong class="text-emerald-400">100% Score Required + Bonus Distresses:</strong> You must score 100% on main distresses to pass. Some frames also include optional <strong class="text-white">secondary / bonus distresses</strong> that award <strong class="text-amber-300">+1 bonus point</strong> each without penalty if missed.',
         rule4: '<strong class="text-white">Equivalent / Alternative Answers:</strong> When an alternative label is accepted for a distress, select <strong class="text-white">either</strong> the main label <strong class="text-white">or</strong> its alternative—never select both together.',
-        nameLabel: "Operator Name *",
-        namePlaceholder: "Fill your name",
-        nameRequiredToast: "Please enter your name before starting the calibration exam.",
-        currentAttempt: "Current Attempt",
-        startBtn: "Start Calibration Exam",
-        frame: "Frame",
-        of: "of",
-        modeSingle: "Single Classification",
-        modeMulti: "Multi-Distress Selection",
-        modeBoxes: "Interactive Target Boxes",
-        qaInstruction: "⚠ QA Instruction",
-        keepSearchingBadge: "⚠ KEEP SEARCHING",
-        viewerTitle: "Roadscan 2D Viewer",
-        resetView: "Reset View",
-        zoomHint: "Scroll wheel to zoom • Drag image to pan",
-        permittedDistresses: "Permitted Distresses",
-        requiredCount: "Required",
-        selectConditionSingle: "Select the pavement condition:",
-        selectConditionMulti: "Select all visible main distresses:",
+        nameLabel: "Operator Name *", namePlaceholder: "Fill your name", nameRequiredToast: "Please enter your name before starting the calibration exam.",
+        currentAttempt: "Current Attempt", startBtn: "Start Calibration Exam", frame: "Frame", of: "of",
+        modeSingle: "Single Classification", modeMulti: "Multi-Distress Selection", modeBoxes: "Interactive Target Boxes",
+        qaInstruction: "⚠ QA Instruction", keepSearchingBadge: "⚠ KEEP SEARCHING", viewerTitle: "Roadscan 2D Viewer", resetView: "Reset View",
+        zoomHint: "Scroll wheel to zoom • Drag image to pan", permittedDistresses: "Permitted Distresses", requiredCount: "Required",
+        selectConditionSingle: "Select the pavement condition:", selectConditionMulti: "Select all visible main distresses:",
         assignBoxesTitle: "Assign a distress label to each target box:",
-        clickBoxInstruction: "Click any box/polygon on the road image, then choose its distress label below:",
-        assignedStatus: "Assigned",
-        confirmBtn: "Confirm & Lock Answer",
-        keepSearchingConfirmBtn: "⚠ Keep Searching — Confirm Final Answer",
-        prevBtn: "← Previous",
-        nextBtn: "Next Frame →",
-        finishBtn: "Finish & View Results →",
-        correctBadge: "✓ CORRECT",
-        incorrectBadge: "✕ INCORRECT",
-        expectedLabel: "Expected",
-        bonusPtLabel: "bonus pt",
-        bonusPtsLabel: "bonus pts",
-        tagMain: "✓ Main",
-        tagAlt: "✓ Alternative",
-        tagBonus: "★ +1 Bonus",
-        tagConflict: "✕ Conflict",
-        tagMissed: "Missed",
-        tagWrong: "✕ Incorrect",
+        assignedStatus: "Assigned", confirmBtn: "Confirm & Lock Answer", keepSearchingConfirmBtn: "⚠ Keep Searching — Confirm Final Answer",
+        prevBtn: "← Previous", nextBtn: "Next Frame →", finishBtn: "Finish & View Results →",
+        correctBadge: "✓ CORRECT", incorrectBadge: "✕ INCORRECT", expectedLabel: "Expected", bonusPtLabel: "bonus pt", bonusPtsLabel: "bonus pts",
+        tagMain: "✓ Main", tagAlt: "✓ Alternative", tagBonus: "★ +1 Bonus", tagConflict: "✕ Conflict", tagMissed: "Missed", tagWrong: "✕ Incorrect",
         keepSearchingMsgSingle: "Selected distress is valid, but 1 main distress is still missing. Inspect the road again.",
         keepSearchingMsgPlural: "Selected distresses are valid, but {n} main distresses are still missing. Inspect the road again.",
         conflictExplain: '⚠ "{alt}" cannot be selected together with "{target}" at the same time (choose either one, not both).',
-        passedBadge: "100% Certified — Passed",
-        passedTitle: "Calibration Complete",
+        passedBadge: "100% Certified — Passed", passedTitle: "Calibration Complete",
         passedDesc: "Excellent work! You achieved the mandatory 100% accuracy standard across all main pavement distresses. Take a screenshot of this certificate card for QA sign-off.",
-        failedBadge: "Not Passed — 100% Score Required",
-        failedTitle: "Retake Required",
+        failedBadge: "Not Passed — 100% Score Required", failedTitle: "Retake Required",
         failedDesc: "You must achieve 100% on main distresses to pass calibration. Review the QA explanations below, then restart a freshly randomized exam.",
-        retakeBtn: "Restart Entire Test (Reshuffled)",
-        practiceAgainBtn: "Practice Again (Reshuffled)",
-        finalScore: "Final Score",
-        yourAnswer: "Your Answer",
-        expectedAnswer: "Expected QA Classification",
-        qaRulePrefix: "QA Rule:"
+        retakeBtn: "Restart Entire Test (Reshuffled)", practiceAgainBtn: "Practice Again (Reshuffled)",
+        finalScore: "Final Score", yourAnswer: "Your Answer", expectedAnswer: "Expected QA Classification", qaRulePrefix: "QA Rule:"
       },
       fr: {
-        attempt: "Tentative",
-        eyebrow: "Calibration QA Obligatoire Opérateur",
-        subtitle: "Évaluez des images réelles de chaussées 2D issues de l'espace Inspech selon les règles d'annotation du projet.",
+        attempt: "Tentative", eyebrow: "Calibration QA Obligatoire Opérateur", subtitle: "Évaluez des images réelles de chaussées 2D issues de l'espace Inspech selon les règles d'annotation du projet.",
         rulesHeading: "Règles de Calibration",
         rule1: 'Vous évaluerez <strong class="text-white">20 images de chaussée tirées au sort</strong>. Utilisez le zoom ou la molette + glisser pour inspecter les bandes de roulement ainsi que les <strong class="text-white">bords extérieurs de la chaussée</strong>.',
         rule2: '<strong class="text-white">Verrouillage immédiat &amp; Règle « Cherchez encore » :</strong> Les réponses validées sont verrouillées. Si vos choix sont valides mais qu\'il manque encore une dégradation principale, vous disposez d\'<strong class="text-white">1 seconde chance</strong> (<span class="text-amber-300 font-semibold">Cherchez encore</span>) pour réinspecter l\'image—ne devinez pas au hasard.',
         rule3: '<strong class="text-emerald-400">Score de 100 % requis + Dégradations bonus :</strong> Vous devez obtenir 100 % sur les dégradations principales pour réussir. Certaines images incluent des <strong class="text-white">dégradations secondaires / bonus</strong> rapportant <strong class="text-amber-300">+1 point bonus</strong> chacune sans pénalité en cas d\'oubli.',
         rule4: '<strong class="text-white">Réponses équivalentes / alternatives :</strong> Lorsqu\'une étiquette alternative est acceptée, sélectionnez <strong class="text-white">soit</strong> l\'étiquette principale <strong class="text-white">soit</strong> son alternative—jamais les deux ensemble.',
-        nameLabel: "Nom de l'opérateur *",
-        namePlaceholder: "Entrez votre nom",
-        nameRequiredToast: "Veuillez saisir votre nom avant de démarrer l'examen de calibration.",
-        currentAttempt: "Tentative actuelle",
-        startBtn: "Démarrer l'examen de calibration",
-        frame: "Image",
-        of: "sur",
-        modeSingle: "Classification unique",
-        modeMulti: "Sélection multiple",
-        modeBoxes: "Zones cibles interactives",
-        qaInstruction: "⚠ Instruction QA",
-        keepSearchingBadge: "⚠ CHERCHEZ ENCORE",
-        viewerTitle: "Visionneuse Roadscan 2D",
-        resetView: "Réinitialiser la vue",
-        zoomHint: "Molette pour zoomer • Glisser l'image pour déplacer",
-        permittedDistresses: "Dégradations autorisées",
-        requiredCount: "Requis",
-        selectConditionSingle: "Sélectionnez l'état de la chaussée :",
-        selectConditionMulti: "Sélectionnez toutes les dégradations principales visibles :",
+        nameLabel: "Nom de l'opérateur *", namePlaceholder: "Entrez votre nom", nameRequiredToast: "Veuillez saisir votre nom avant de démarrer l'examen de calibration.",
+        currentAttempt: "Tentative actuelle", startBtn: "Démarrer l'examen de calibration", frame: "Image", of: "sur",
+        modeSingle: "Classification unique", modeMulti: "Sélection multiple", modeBoxes: "Zones cibles interactives",
+        qaInstruction: "⚠ Instruction QA", keepSearchingBadge: "⚠ CHERCHEZ ENCORE", viewerTitle: "Visionneuse Roadscan 2D", resetView: "Réinitialiser la vue",
+        zoomHint: "Molette pour zoomer • Glisser l'image pour déplacer", permittedDistresses: "Dégradations autorisées", requiredCount: "Requis",
+        selectConditionSingle: "Sélectionnez l'état de la chaussée :", selectConditionMulti: "Sélectionnez toutes les dégradations principales visibles :",
         assignBoxesTitle: "Attribuez une dégradation à chaque zone cible :",
-        clickBoxInstruction: "Cliquez sur un cadre/polygone sur l'image, puis choisissez son étiquette ci-dessous :",
-        assignedStatus: "Attribué",
-        confirmBtn: "Confirmer et verrouiller la réponse",
-        keepSearchingConfirmBtn: "⚠ Cherchez encore — Valider la réponse finale",
-        prevBtn: "← Précédent",
-        nextBtn: "Image suivante →",
-        finishBtn: "Terminer et voir les résultats →",
-        correctBadge: "✓ CORRECT",
-        incorrectBadge: "✕ INCORRECT",
-        expectedLabel: "Attendu",
-        bonusPtLabel: "pt bonus",
-        bonusPtsLabel: "pts bonus",
-        tagMain: "✓ Principale",
-        tagAlt: "✓ Alternative",
-        tagBonus: "★ +1 Bonus",
-        tagConflict: "✕ Conflit",
-        tagMissed: "Manquée",
-        tagWrong: "✕ Incorrect",
+        assignedStatus: "Attribué", confirmBtn: "Confirmer et verrouiller la réponse", keepSearchingConfirmBtn: "⚠ Cherchez encore — Valider la réponse finale",
+        prevBtn: "← Précédent", nextBtn: "Image suivante →", finishBtn: "Terminer et voir les résultats →",
+        correctBadge: "✓ CORRECT", incorrectBadge: "✕ INCORRECT", expectedLabel: "Attendu", bonusPtLabel: "pt bonus", bonusPtsLabel: "pts bonus",
+        tagMain: "✓ Principale", tagAlt: "✓ Alternative", tagBonus: "★ +1 Bonus", tagConflict: "✕ Conflit", tagMissed: "Manquée", tagWrong: "✕ Incorrect",
         keepSearchingMsgSingle: "Les dégradations sélectionnées sont valides, mais il manque encore 1 dégradation principale. Inspectez à nouveau la chaussée.",
         keepSearchingMsgPlural: "Les dégradations sélectionnées sont valides, mais il manque encore {n} dégradations principales. Inspectez à nouveau la chaussée.",
         conflictExplain: '⚠ « {alt} » ne peut pas être sélectionné en même temps que « {target} » (choisissez l\'un ou l\'autre, pas les deux).',
-        passedBadge: "Certifié 100 % — Réussi",
-        passedTitle: "Calibration terminée",
+        passedBadge: "Certifié 100 % — Réussi", passedTitle: "Calibration terminée",
         passedDesc: "Excellent travail ! Vous avez atteint la précision obligatoire de 100 % sur toutes les dégradations principales. Faites une capture d'écran de cette carte pour validation QA.",
-        failedBadge: "Échec — Score de 100 % requis",
-        failedTitle: "Nouvel essai requis",
+        failedBadge: "Échec — Score de 100 % requis", failedTitle: "Nouvel essai requis",
         failedDesc: "Vous devez obtenir 100 % sur les dégradations principales pour réussir. Étudiez les explications QA ci-dessous, puis recommencez un nouvel examen mélangé.",
-        retakeBtn: "Recommencer tout le test (Nouveau tirage)",
-        practiceAgainBtn: "S'entraîner à nouveau (Nouveau tirage)",
-        finalScore: "Score final",
-        yourAnswer: "Votre réponse",
-        expectedAnswer: "Classification QA attendue",
-        qaRulePrefix: "Règle QA :"
+        retakeBtn: "Recommencer tout le test (Nouveau tirage)", practiceAgainBtn: "S'entraîner à nouveau (Nouveau tirage)",
+        finalScore: "Score final", yourAnswer: "Votre réponse", expectedAnswer: "Classification QA attendue", qaRulePrefix: "Règle QA :"
       }
     };
 
-    // Core Application State
-    let examLang = "en";
-    let workspaceMode = "exam";
-    let questions = [];
-    let stagingQuestions = [];
+    let examLang = "en", workspaceMode = "exam", questions = [], stagingQuestions = [];
+    let examDeck = [], examQIdx = 0, examUserDrafts = {}, examLockedResults = {}, keepSearchingUsed = {}, keepSearchingActive = {}, attemptCounter = 1, operatorName = "", examZoom = 1, examPanX = 0, examPanY = 0, activeTargetBoxId = null;
+    let editorActiveList = "final", editorQIdx = 0, editorTool = "rect", defaultDrawLabel = DISTRESS_PALETTE[0].label, selectedShapeId = null, activePolygonPoints = [], polygonCursorPt = null, editorZoom = 1, canvasDragState = null;
+    const resolvedExternalSrcCache = {};
 
-    // Exam State
-    let examDeck = [];
-    let examQIdx = 0;
-    let examUserDrafts = {};
-    let examLockedResults = {};
-    let keepSearchingUsed = {};
-    let keepSearchingActive = {};
-    let attemptCounter = 1;
-    let operatorName = "";
-    let examZoom = 1;
-    let examPanX = 0;
-    let examPanY = 0;
-    let activeTargetBoxId = null;
-
-    // Editor State
-    let editorActiveList = "final";
-    let editorQIdx = 0;
-    let editorTool = "rect";
-    let defaultDrawLabel = DISTRESS_PALETTE[0].label;
-    let selectedShapeId = null;
-    let activePolygonPoints = [];
-    let polygonCursorPt = null;
-    let editorZoom = 1;
-    let canvasDragState = null;
-
-    // =========================================================
-    // UTILITIES & NORMALIZATION
-    // =========================================================
     function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
     function getLabelMeta(label) {
       const canonical = canonicalizeDistressLabel(label);
-      const found = DISTRESS_PALETTE.find(p => p.label.toLowerCase() === canonical.toLowerCase());
-      return found || { label: canonical || "Distress", color: "#38bdf8" };
+      return DISTRESS_PALETTE.find(p => p.label.toLowerCase() === canonical.toLowerCase()) || { label: canonical || "Distress", color: "#38bdf8" };
     }
 
     function canonicalizeDistressLabel(raw) {
@@ -518,10 +412,7 @@
 
     function sortQuestionsAlphabetically(list) {
       return [...(list || [])].sort((a, b) =>
-        String(a.expectedFilename || "").localeCompare(String(b.expectedFilename || ""), undefined, {
-          numeric: true,
-          sensitivity: "base"
-        })
+        String(a.expectedFilename || "").localeCompare(String(b.expectedFilename || ""), undefined, { numeric: true, sensitivity: "base" })
       );
     }
 
@@ -535,9 +426,7 @@
 
         const rawBoxes = Array.isArray(q.boxes) ? q.boxes : [];
         q.boxes = rawBoxes.map((b, bIdx) => {
-          const shapeType = (b.shapeType === "polygon" || b.type === "polygon" || (Array.isArray(b.points) && b.points.length >= 3))
-            ? "polygon"
-            : "rect";
+          const shapeType = (b.shapeType === "polygon" || b.type === "polygon" || (Array.isArray(b.points) && b.points.length >= 3)) ? "polygon" : "rect";
           return {
             id: b.id || `b_${idx}_${bIdx}_${Math.random().toString(36).slice(2, 6)}`,
             shapeType,
@@ -552,42 +441,29 @@
         });
 
         let mainList = [];
-        if (Array.isArray(q.correctList) && q.correctList.length > 0) {
-          mainList = q.correctList.map(canonicalizeDistressLabel).filter(Boolean);
-        } else if (Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0) {
-          mainList = q.correctAnswers.map(canonicalizeDistressLabel).filter(Boolean);
-        } else if (Array.isArray(q.correct) && q.correct.length > 0) {
-          mainList = q.correct.map(canonicalizeDistressLabel).filter(Boolean);
-        } else if (typeof q.correct === "string" && q.correct.trim()) {
-          mainList = [canonicalizeDistressLabel(q.correct)];
-        } else if (q.boxes.length > 0) {
-          mainList = [...new Set(q.boxes.map(b => b.label))];
-        } else {
-          mainList = [DISTRESS_PALETTE[0].label];
-        }
+        if (Array.isArray(q.correctList) && q.correctList.length > 0) mainList = q.correctList.map(canonicalizeDistressLabel).filter(Boolean);
+        else if (Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0) mainList = q.correctAnswers.map(canonicalizeDistressLabel).filter(Boolean);
+        else if (Array.isArray(q.correct) && q.correct.length > 0) mainList = q.correct.map(canonicalizeDistressLabel).filter(Boolean);
+        else if (typeof q.correct === "string" && q.correct.trim()) mainList = [canonicalizeDistressLabel(q.correct)];
+        else if (q.boxes.length > 0) mainList = [...new Set(q.boxes.map(b => b.label))];
+        else mainList = [DISTRESS_PALETTE[0].label];
         q.correctList = [...new Set(mainList)];
         q.correct = q.correctList[0] || DISTRESS_PALETTE[0].label;
 
         const rawMode = String(q.type || q.mode || q.questionType || q.interactionMode || q.answerMode || "").toLowerCase();
-        if (rawMode === "dragdrop" || rawMode === "boxes" || rawMode === "targetboxes") {
-          q.type = "dragdrop";
-        } else if (rawMode === "multi" || rawMode === "multiselect" || q.correctList.length > 1) {
-          q.type = "multi";
-        } else {
-          q.type = "single";
-        }
+        if (rawMode === "dragdrop" || rawMode === "boxes" || rawMode === "targetboxes") q.type = "dragdrop";
+        else if (rawMode === "multi" || rawMode === "multiselect" || q.correctList.length > 1) q.type = "multi";
+        else q.type = "single";
 
         const rawSec = Array.isArray(q.secondaryDistresses) ? q.secondaryDistresses : [];
         q.secondaryDistresses = [...new Set(rawSec.map(canonicalizeDistressLabel).filter(l => l && !q.correctList.includes(l)))];
 
         let pairs = [];
         if (Array.isArray(q.alternativePairs)) {
-          pairs = q.alternativePairs
-            .filter(p => p && p.alt)
-            .map(p => ({
-              alt: canonicalizeDistressLabel(p.alt),
-              target: canonicalizeDistressLabel(p.target || q.correctList[0] || "")
-            }));
+          pairs = q.alternativePairs.filter(p => p && p.alt).map(p => ({
+            alt: canonicalizeDistressLabel(p.alt),
+            target: canonicalizeDistressLabel(p.target || q.correctList[0] || "")
+          }));
         } else {
           const legacyAlts = q.alternativeAnswers || q.alternatives || [];
           if (Array.isArray(legacyAlts)) {
@@ -608,21 +484,17 @@
         q.operatorNoteFr = q.operatorNoteFr || "";
         q.explanation = q.explanation || "";
         q.explanationFr = q.explanationFr || "";
-
         return q;
       });
     }
 
     function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      const txt = document.getElementById("toastText");
+      const box = document.getElementById("toastBox"), txt = document.getElementById("toastText");
       if (!box || !txt) return;
       txt.textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(window._avalonToastTimer);
-      window._avalonToastTimer = setTimeout(() => {
-        box.classList.add("hidden");
-      }, 4200);
+      window._avalonToastTimer = setTimeout(() => box.classList.add("hidden"), 4200);
     }
 
     // =========================================================
@@ -630,16 +502,11 @@
     // =========================================================
     function openTrainerIndexedDB() {
       return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error("IndexedDB unavailable"));
-          return;
-        }
+        if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
         const req = indexedDB.open(IDB_DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-            db.createObjectStore(IDB_STORE_NAME);
-          }
+          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) db.createObjectStore(IDB_STORE_NAME);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -652,20 +519,15 @@
       clearTimeout(_draftSaveTimer);
       _draftSaveTimer = setTimeout(() => {
         try {
-          const lightQuestions = questions.map(q => ({ ...q, imageData: "" }));
-          const lightStaging = stagingQuestions.map(q => ({ ...q, imageData: "" }));
           localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
-            questions: lightQuestions,
-            stagingQuestions: lightStaging
+            questions: questions.map(q => ({ ...q, imageData: "" })),
+            stagingQuestions: stagingQuestions.map(q => ({ ...q, imageData: "" }))
           }));
         } catch (e) {}
-
-        openTrainerIndexedDB()
-          .then(db => {
-            const tx = db.transaction(IDB_STORE_NAME, "readwrite");
-            tx.objectStore(IDB_STORE_NAME).put({ questions, stagingQuestions }, "current_draft");
-          })
-          .catch(() => {});
+        openTrainerIndexedDB().then(db => {
+          const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+          tx.objectStore(IDB_STORE_NAME).put({ questions, stagingQuestions }, "current_draft");
+        }).catch(() => {});
       }, 650);
     }
 
@@ -685,7 +547,6 @@
           return true;
         }
       } catch (e) {}
-
       try {
         const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
         if (!raw) return false;
@@ -711,16 +572,86 @@
     }
 
     // =========================================================
-    // LANGUAGE SWITCHER (EN | FR) & SMART TRANSLATION
+    // CASE-INSENSITIVE EXTERNAL IMAGE RESOLVER (GITHUB PAGES)
+    // =========================================================
+    function buildExternalImageCandidateUrls(filename) {
+      if (!filename) return [];
+      const clean = String(filename).trim();
+      const dotIdx = clean.lastIndexOf(".");
+      const stem = dotIdx > 0 ? clean.slice(0, dotIdx) : clean;
+      const origExt = dotIdx > 0 ? clean.slice(dotIdx) : ".jpg";
+      const candidates = [
+        clean,
+        stem + origExt.toLowerCase(),
+        stem + origExt.toUpperCase(),
+        stem + ".jpg",
+        stem + ".JPG",
+        stem + ".png",
+        stem + ".PNG",
+        stem + ".jpeg",
+        stem + ".JPEG",
+        stem + ".webp",
+        stem + ".WEBP",
+        stem.toLowerCase() + origExt.toLowerCase(),
+        stem.toLowerCase() + origExt.toUpperCase()
+      ];
+      return [...new Set(candidates)].map(name => `images/${encodeURIComponent(name)}`);
+    }
+
+    function getQuestionImageSrc(q) {
+      if (!q) return "";
+      if (q.imageData && q.imageData.startsWith("data:image")) return q.imageData;
+      if (USE_EXTERNAL_IMAGES && q.expectedFilename) {
+        if (resolvedExternalSrcCache[q.expectedFilename]) {
+          return resolvedExternalSrcCache[q.expectedFilename];
+        }
+        const urls = buildExternalImageCandidateUrls(q.expectedFilename);
+        return urls[0] || "";
+      }
+      return "";
+    }
+
+    function loadQuestionImageIntoElement(imgEl, q, onSuccess, onAllFailed) {
+      if (!imgEl || !q) return;
+      if (q.imageData && q.imageData.startsWith("data:image")) {
+        imgEl.onerror = null;
+        imgEl.onload = () => { if (onSuccess) onSuccess(); };
+        imgEl.src = q.imageData;
+        return;
+      }
+      if (USE_EXTERNAL_IMAGES && q.expectedFilename) {
+        const cached = resolvedExternalSrcCache[q.expectedFilename];
+        const candidates = cached ? [cached] : buildExternalImageCandidateUrls(q.expectedFilename);
+        let attemptIdx = 0;
+
+        const tryNext = () => {
+          if (attemptIdx >= candidates.length) {
+            imgEl.onerror = null;
+            if (onAllFailed) onAllFailed();
+            return;
+          }
+          const url = candidates[attemptIdx++];
+          imgEl.onload = () => {
+            resolvedExternalSrcCache[q.expectedFilename] = url;
+            if (onSuccess) onSuccess();
+          };
+          imgEl.onerror = () => tryNext();
+          imgEl.src = url;
+        };
+        tryNext();
+        return;
+      }
+      imgEl.src = "";
+      if (onAllFailed) onAllFailed();
+    }
+
+    // =========================================================
+    // LANGUAGE SWITCHER (EN | FR)
     // =========================================================
     function setExamLanguage(lang) {
       examLang = lang === "fr" ? "fr" : "en";
-      try {
-        localStorage.setItem(EXAM_LANG_STORAGE_KEY, examLang);
-      } catch (e) {}
-
-      const btnEn = document.getElementById("btnLangEn");
-      const btnFr = document.getElementById("btnLangFr");
+      try { localStorage.setItem(EXAM_LANG_STORAGE_KEY, examLang); } catch (e) {}
+      const btnEn = document.getElementById("btnLangEn"), btnFr = document.getElementById("btnLangFr");
       if (btnEn && btnFr) {
         if (examLang === "en") {
           btnEn.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold transition-all cursor-pointer bg-[#06b6d4] text-slate-950 shadow-sm";
@@ -730,27 +661,15 @@
           btnEn.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold transition-all cursor-pointer text-slate-400 hover:text-white";
         }
       }
-
       applyExamLanguageToStaticUI();
-
-      if (!document.getElementById("examActiveScreen").classList.contains("hidden")) {
-        renderExamQuestion();
-      } else if (!document.getElementById("examResultsScreen").classList.contains("hidden")) {
-        renderResultsScreen();
-      }
+      if (!document.getElementById("examActiveScreen").classList.contains("hidden")) renderExamQuestion();
+      else if (!document.getElementById("examResultsScreen").classList.contains("hidden")) renderResultsScreen();
     }
 
     function applyExamLanguageToStaticUI() {
       const t = UI_STRINGS[examLang];
-      const setHtml = (id, html) => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = html;
-      };
-      const setText = (id, txt) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = txt;
-      };
-
+      const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setText("headerAttemptLabel", t.attempt);
       setText("startEyebrowText", t.eyebrow);
       setText("startSubtitleText", t.subtitle);
@@ -764,7 +683,6 @@
       if (nameInput) nameInput.placeholder = t.namePlaceholder;
       setText("startCurrentAttemptLabel", t.currentAttempt);
       setText("startBtnLabel", t.startBtn);
-
       setText("examFrameLabel", t.frame);
       setText("examOfLabel", t.of);
       setText("examViewerTitle", t.viewerTitle);
@@ -790,38 +708,26 @@
         if (q.explanationFr && q.explanationFr.trim()) return q.explanationFr.trim();
         const enText = (q.explanation || "").trim();
         if (enText) {
-          let out = enText;
-          let matchedAny = false;
+          let out = enText, matchedAny = false;
           SOP_DISTRESS_DEFINITIONS.forEach(def => {
-            if (out.includes(def.en)) {
-              out = out.split(def.en).join(def.fr);
-              matchedAny = true;
-            }
+            if (out.includes(def.en)) { out = out.split(def.en).join(def.fr); matchedAny = true; }
           });
           if (matchedAny) return out;
         }
-        const labels = q.correctList || [];
-        const autoDefs = labels
+        const autoDefs = (q.correctList || [])
           .map(lbl => SOP_DISTRESS_DEFINITIONS.find(d => d.label === lbl))
           .filter(Boolean)
           .map(d => d.fr);
-        if (autoDefs.length > 0) return autoDefs.join("\n\n");
-        return enText;
+        return autoDefs.length > 0 ? autoDefs.join("\n\n") : enText;
       }
       return (q.explanation || "").trim();
     }
 
-    // =========================================================
-    // WORKSPACE MODE SWITCHER (EXAM VS TRAINER BOX EDITOR)
-    // =========================================================
     function switchWorkspaceMode(mode) {
       if (IS_LOCKED) return;
       workspaceMode = mode;
-      const examView = document.getElementById("examView");
-      const editorView = document.getElementById("editorView");
-      const btnExam = document.getElementById("btnModeExam");
-      const btnEditor = document.getElementById("btnModeEditor");
-
+      const examView = document.getElementById("examView"), editorView = document.getElementById("editorView");
+      const btnExam = document.getElementById("btnModeExam"), btnEditor = document.getElementById("btnModeEditor");
       if (mode === "editor") {
         examView.classList.add("hidden");
         editorView.classList.remove("hidden");
@@ -838,7 +744,7 @@
     }
 
     // =========================================================
-    // OPERATOR EXAM FLOW & EVALUATION LOGIC
+    // OPERATOR EXAM FLOW
     // =========================================================
     function shuffleArray(arr) {
       const copy = [...arr];
@@ -861,15 +767,13 @@
         showToast(t.nameRequiredToast);
         return;
       }
-
       if (questions.length === 0) {
         showToast("No frames in Final Exam Bank yet.");
         return;
       }
 
       operatorName = rawName;
-      const sampled = shuffleArray(questions).slice(0, QUESTIONS_LIMIT);
-      examDeck = sampled;
+      examDeck = shuffleArray(questions).slice(0, QUESTIONS_LIMIT);
       examQIdx = 0;
       examUserDrafts = {};
       examLockedResults = {};
@@ -880,11 +784,7 @@
       document.getElementById("headerAttemptNum").textContent = attemptCounter;
       document.getElementById("startAttemptBadge").textContent = `#${attemptCounter}`;
       const opTag = document.getElementById("examOperatorTag");
-      if (opTag) {
-        opTag.textContent = operatorName;
-        opTag.classList.remove("hidden");
-      }
-
+      if (opTag) { opTag.textContent = operatorName; opTag.classList.remove("hidden"); }
       updateBonusHeaderBadge();
 
       document.getElementById("examStartScreen").classList.add("hidden");
@@ -911,18 +811,16 @@
         badge.classList.add("hidden");
       }
     }
-    function getQuestionImageSrc(q) {
-      if (!q) return "";
-      if (q.imageData && q.imageData.startsWith("data:image")) return q.imageData;
-      if (USE_EXTERNAL_IMAGES && q.expectedFilename) {
-        return `images/${encodeURIComponent(q.expectedFilename)}`;
-      }
-      return "";
+
+    function getPermittedOptionsForQuestion(q) {
+      const allLabels = DISTRESS_PALETTE.map(p => p.label);
+      return (Array.isArray(q.permittedOptions) && q.permittedOptions.length > 0)
+        ? allLabels.filter(lbl => q.permittedOptions.includes(lbl))
+        : allLabels;
     }
 
     function renderExamQuestion() {
-      const t = UI_STRINGS[examLang];
-      const q = examDeck[examQIdx];
+      const t = UI_STRINGS[examLang], q = examDeck[examQIdx];
       if (!q) return;
 
       const total = examDeck.length;
@@ -937,7 +835,6 @@
       else if (q.type === "multi") modeTag.textContent = t.modeMulti;
       else modeTag.textContent = t.modeSingle;
 
-      // Render compact inline jump strip
       const strip = document.getElementById("examJumpStrip");
       strip.innerHTML = "";
       examDeck.forEach((item, idx) => {
@@ -953,20 +850,14 @@
           renderExamQuestion();
         };
         let cls = "w-5 h-5 rounded font-mono text-[10px] font-bold border transition-all cursor-pointer leading-none flex items-center justify-center ";
-        if (isCurr) {
-          cls += "bg-[#06b6d4] text-slate-950 border-[#06b6d4] shadow";
-        } else if (res && res.isCorrect) {
-          cls += "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-        } else if (res && !res.isCorrect) {
-          cls += "bg-rose-500/20 text-rose-300 border-rose-500/40";
-        } else {
-          cls += "bg-[#0b1120] text-slate-400 border-[#1e293b] hover:border-slate-500";
-        }
+        if (isCurr) cls += "bg-[#06b6d4] text-slate-950 border-[#06b6d4] shadow";
+        else if (res && res.isCorrect) cls += "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        else if (res && !res.isCorrect) cls += "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        else cls += "bg-[#0b1120] text-slate-400 border-[#1e293b] hover:border-slate-500";
         btn.className = cls;
         strip.appendChild(btn);
       });
 
-      // Top Banner: Keep Searching (Orange) vs QA Instruction (High-contrast White)
       const noteBanner = document.getElementById("examOperatorNoteBanner");
       const noteBadge = document.getElementById("examQaInstructionBadge");
       const noteText = document.getElementById("examOperatorNoteText");
@@ -990,36 +881,33 @@
         noteBanner.className = "hidden";
       }
 
-      // Roadscan Image
       const roadImg = document.getElementById("examRoadImg");
       const missingPrompt = document.getElementById("examMissingImagePrompt");
       const missingFn = document.getElementById("examMissingFilenameLabel");
-      const imgSrc = getQuestionImageSrc(q);
-      if (imgSrc) {
-        roadImg.onload = () => renderExamSvgOverlay();
-        roadImg.onerror = () => {
+      const missingFnPath = document.getElementById("examMissingFilenamePath");
+
+      loadQuestionImageIntoElement(
+        roadImg,
+        q,
+        () => {
+          roadImg.classList.remove("hidden");
+          if (missingPrompt) missingPrompt.classList.add("hidden");
+          renderExamSvgOverlay();
+        },
+        () => {
           roadImg.classList.add("hidden");
           if (missingPrompt) missingPrompt.classList.remove("hidden");
           if (missingFn) missingFn.textContent = q.expectedFilename;
-        };
-        roadImg.src = imgSrc;
-        roadImg.classList.remove("hidden");
-        if (missingPrompt) missingPrompt.classList.add("hidden");
-      } else {
-        roadImg.src = "";
-        roadImg.classList.add("hidden");
-        if (missingPrompt) missingPrompt.classList.remove("hidden");
-        if (missingFn) missingFn.textContent = q.expectedFilename;
-      }
+          if (missingFnPath) missingFnPath.textContent = q.expectedFilename;
+        }
+      );
 
       renderExamInteractionArea();
       renderExamSvgOverlay();
 
-      // Confirm & Navigation Buttons
       const confirmBtn = document.getElementById("examConfirmBtn");
       const prevBtn = document.getElementById("examPrevBtn");
       const nextBtn = document.getElementById("examNextBtn");
-
       prevBtn.disabled = examQIdx === 0;
       nextBtn.disabled = !locked;
       nextBtn.textContent = examQIdx === total - 1 ? t.finishBtn : t.nextBtn;
@@ -1028,8 +916,7 @@
         confirmBtn.classList.add("hidden");
       } else {
         confirmBtn.classList.remove("hidden");
-        const hasSelection = checkExamDraftHasSelection(q);
-        confirmBtn.disabled = !hasSelection;
+        confirmBtn.disabled = !checkExamDraftHasSelection(q);
         if (isKeepSearching) {
           confirmBtn.textContent = t.keepSearchingConfirmBtn;
           confirmBtn.className = "w-full py-3.5 px-5 rounded-xl bg-orange-500 hover:bg-amber-400 disabled:bg-[#1e293b] disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm shadow-lg keep-searching-glow transition-all cursor-pointer";
@@ -1039,18 +926,13 @@
         }
       }
 
-      // Post-answer Reveal Card
       const revealCard = document.getElementById("examRevealCard");
       if (locked) {
         revealCard.classList.remove("hidden");
-        revealCard.className = `mt-4 rounded-xl p-4 border bg-[#0b1120] space-y-2 ${
-          locked.isCorrect ? "border-emerald-500/50" : "border-rose-500/50"
-        }`;
+        revealCard.className = `mt-4 rounded-xl p-4 border bg-[#0b1120] space-y-2 ${locked.isCorrect ? "border-emerald-500/50" : "border-rose-500/50"}`;
         const statusBadge = document.getElementById("examRevealStatusBadge");
         statusBadge.textContent = locked.isCorrect ? t.correctBadge : t.incorrectBadge;
-        statusBadge.className = `px-2.5 py-1 rounded-md text-xs font-mono font-extrabold uppercase ${
-          locked.isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
-        }`;
+        statusBadge.className = `px-2.5 py-1 rounded-md text-xs font-mono font-extrabold uppercase ${locked.isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}`;
 
         const bonusBadge = document.getElementById("examRevealBonusBadge");
         if (locked.bonusPoints > 0) {
@@ -1089,8 +971,7 @@
     }
 
     function renderExamInteractionArea() {
-      const t = UI_STRINGS[examLang];
-      const q = examDeck[examQIdx];
+      const t = UI_STRINGS[examLang], q = examDeck[examQIdx];
       const container = document.getElementById("examInteractionContainer");
       const subtitleEl = document.getElementById("examActionSubtitle");
       const reqBadge = document.getElementById("examRequiredCountBadge");
@@ -1101,18 +982,14 @@
       const permitted = getPermittedOptionsForQuestion(q);
 
       if (q.type === "dragdrop") {
-        const boxes = q.boxes || [];
-        const draftMap = examUserDrafts[q.id] || {};
-        if (!activeTargetBoxId && boxes.length > 0) {
-          activeTargetBoxId = boxes[0].id;
-        }
+        const boxes = q.boxes || [], draftMap = examUserDrafts[q.id] || {};
+        if (!activeTargetBoxId && boxes.length > 0) activeTargetBoxId = boxes[0].id;
         const assignedCount = boxes.filter(b => Boolean(draftMap[b.id])).length;
 
         subtitleEl.textContent = t.modeBoxes;
         reqBadge.textContent = `${t.assignedStatus}: ${assignedCount}/${boxes.length}`;
         titleEl.textContent = t.assignBoxesTitle;
 
-        // Box selector pills colored by assigned distress (neutral slate/cyan before assignment)
         const boxPills = document.createElement("div");
         boxPills.className = "flex flex-wrap gap-1.5 mb-3";
         boxes.forEach((b, idx) => {
@@ -1128,11 +1005,7 @@
           };
           pill.style.borderColor = isCurr ? "#ffffff" : (assignedMeta ? assignedMeta.color : "#64748b");
           pill.className = `px-2.5 py-1.5 rounded-lg font-mono text-xs font-bold border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
-            isCurr
-              ? "bg-slate-800 text-white shadow"
-              : assignedMeta
-                ? "bg-[#1e293b] text-white"
-                : "bg-[#0b1120] text-slate-300 border-dashed"
+            isCurr ? "bg-slate-800 text-white shadow" : assignedMeta ? "bg-[#1e293b] text-white" : "bg-[#0b1120] text-slate-300 border-dashed"
           }`;
           pill.innerHTML = assignedMeta
             ? `<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${assignedMeta.color}"></span><span>#${idx + 1}: ${escapeHTML(assignedLbl)}</span>`
@@ -1141,7 +1014,6 @@
         });
         container.appendChild(boxPills);
 
-        // Label buttons for currently selected box
         const activeBox = boxes.find(b => b.id === activeTargetBoxId);
         permitted.forEach(lbl => {
           const meta = getLabelMeta(lbl);
@@ -1158,22 +1030,14 @@
             renderExamQuestion();
           };
           btn.className = `w-full text-left px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition-all cursor-pointer ${
-            isChosen
-              ? "bg-cyan-500/15 border-[#06b6d4] text-white"
-              : "bg-[#0b1120] hover:bg-[#1e293b] border-[#1e293b] text-slate-200"
+            isChosen ? "bg-cyan-500/15 border-[#06b6d4] text-white" : "bg-[#0b1120] hover:bg-[#1e293b] border-[#1e293b] text-slate-200"
           }`;
-          btn.innerHTML = `
-            <span class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-sm shrink-0" style="background:${meta.color}"></span>
-              <span>${escapeHTML(lbl)}</span>
-            </span>
-          `;
+          btn.innerHTML = `<span class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${meta.color}"></span><span>${escapeHTML(lbl)}</span></span>`;
           container.appendChild(btn);
         });
         return;
       }
 
-      // Single or Multi classification mode
       const isMulti = q.type === "multi";
       const selectedArr = Array.isArray(examUserDrafts[q.id]) ? examUserDrafts[q.id] : [];
       const mainSet = new Set(q.correctList || []);
@@ -1208,9 +1072,7 @@
         let statusTagHTML = "";
 
         if (!locked) {
-          rowClass += isChecked
-            ? "bg-cyan-500/15 border-[#06b6d4] text-white shadow-sm"
-            : "bg-[#0b1120] hover:bg-[#1e293b] border-[#1e293b] text-slate-200";
+          rowClass += isChecked ? "bg-cyan-500/15 border-[#06b6d4] text-white shadow-sm" : "bg-[#0b1120] hover:bg-[#1e293b] border-[#1e293b] text-slate-200";
         } else {
           const isMain = mainSet.has(lbl);
           const isBonus = secSet.has(lbl);
@@ -1234,9 +1096,8 @@
             statusTagHTML = `<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 font-mono text-[10px] font-bold shrink-0">${t.tagWrong}</span>`;
           } else if (isMain) {
             const satisfiedByAlt = altPairs.some(p => p.target === lbl && selectedArr.includes(p.alt));
-            if (satisfiedByAlt) {
-              rowClass += "bg-[#0b1120] border-[#1e293b] text-slate-400";
-            } else {
+            if (satisfiedByAlt) rowClass += "bg-[#0b1120] border-[#1e293b] text-slate-400";
+            else {
               rowClass += "bg-amber-500/10 border-amber-500/50 text-amber-200";
               statusTagHTML = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold shrink-0">${t.tagMissed}</span>`;
             }
@@ -1246,34 +1107,21 @@
         }
 
         const indicator = isMulti
-          ? `<span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
-              isChecked ? "bg-[#06b6d4] border-[#06b6d4] text-slate-950 font-black" : "border-slate-600 bg-[#111827]"
-            }">${isChecked ? "✓" : ""}</span>`
-          : `<span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-              isChecked ? "border-[#06b6d4] bg-[#06b6d4]/20" : "border-slate-600 bg-[#111827]"
-            }">${isChecked ? '<span class="w-2 h-2 rounded-full bg-[#06b6d4]"></span>' : ""}</span>`;
+          ? `<span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${isChecked ? "bg-[#06b6d4] border-[#06b6d4] text-slate-950 font-black" : "border-slate-600 bg-[#111827]"}">${isChecked ? "✓" : ""}</span>`
+          : `<span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isChecked ? "border-[#06b6d4] bg-[#06b6d4]/20" : "border-slate-600 bg-[#111827]"}">${isChecked ? '<span class="w-2 h-2 rounded-full bg-[#06b6d4]"></span>' : ""}</span>`;
 
         btn.className = rowClass;
-        btn.innerHTML = `
-          <span class="flex items-center gap-2.5 min-w-0">
-            ${indicator}
-            <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${meta.color}"></span>
-            <span class="truncate">${escapeHTML(lbl)}</span>
-          </span>
-          ${statusTagHTML}
-        `;
+        btn.innerHTML = `<span class="flex items-center gap-2.5 min-w-0">${indicator}<span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${meta.color}"></span><span class="truncate">${escapeHTML(lbl)}</span></span>${statusTagHTML}`;
         container.appendChild(btn);
       });
     }
 
     function confirmCurrentExamAnswer() {
-      const t = UI_STRINGS[examLang];
-      const q = examDeck[examQIdx];
+      const t = UI_STRINGS[examLang], q = examDeck[examQIdx];
       if (!q || examLockedResults[q.id]) return;
 
       if (q.type === "dragdrop") {
-        const draftMap = examUserDrafts[q.id] || {};
-        const boxes = q.boxes || [];
+        const draftMap = examUserDrafts[q.id] || {}, boxes = q.boxes || [];
         const isCorrect = boxes.length > 0 && boxes.every(b => draftMap[b.id] === b.label);
         examLockedResults[q.id] = {
           isCorrect,
@@ -1290,29 +1138,19 @@
       const selectedArr = Array.isArray(examUserDrafts[q.id]) ? [...examUserDrafts[q.id]] : [];
       if (selectedArr.length === 0) return;
 
-      const mainList = q.correctList || [];
-      const mainSet = new Set(mainList);
-      const secSet = new Set(q.secondaryDistresses || []);
-      const altPairs = q.alternativePairs || [];
-
-      let falsePositives = 0;
-      let bonusPoints = 0;
-      const conflictMessages = [];
-      const satisfiedMains = new Set();
+      const mainList = q.correctList || [], mainSet = new Set(mainList), secSet = new Set(q.secondaryDistresses || []), altPairs = q.alternativePairs || [];
+      let falsePositives = 0, bonusPoints = 0;
+      const conflictMessages = [], satisfiedMains = new Set();
 
       selectedArr.forEach(pick => {
-        if (mainSet.has(pick)) {
-          satisfiedMains.add(pick);
-        } else if (secSet.has(pick)) {
-          bonusPoints += 1;
-        } else {
+        if (mainSet.has(pick)) satisfiedMains.add(pick);
+        else if (secSet.has(pick)) bonusPoints += 1;
+        else {
           const pair = altPairs.find(p => p.alt === pick);
           if (pair && mainSet.has(pair.target)) {
             if (selectedArr.includes(pair.target)) {
               falsePositives += 1;
-              conflictMessages.push(
-                t.conflictExplain.replace("{alt}", pair.alt).replace("{target}", pair.target)
-              );
+              conflictMessages.push(t.conflictExplain.replace("{alt}", pair.alt).replace("{target}", pair.target));
             } else {
               satisfiedMains.add(pair.target);
             }
@@ -1323,7 +1161,6 @@
       });
 
       const missingMainsCount = mainList.filter(m => !satisfiedMains.has(m)).length;
-
       if (falsePositives === 0 && missingMainsCount > 0 && !keepSearchingUsed[q.id]) {
         keepSearchingUsed[q.id] = true;
         keepSearchingActive[q.id] = { missingCount: missingMainsCount };
@@ -1333,13 +1170,7 @@
 
       const isCorrect = falsePositives === 0 && missingMainsCount === 0;
       keepSearchingActive[q.id] = null;
-      examLockedResults[q.id] = {
-        isCorrect,
-        bonusPoints,
-        conflictMessages,
-        userSummary: selectedArr.join(" + ")
-      };
-
+      examLockedResults[q.id] = { isCorrect, bonusPoints, conflictMessages, userSummary: selectedArr.join(" + ") };
       updateBonusHeaderBadge();
       renderExamQuestion();
     }
@@ -1351,82 +1182,31 @@
         activeTargetBoxId = null;
         resetExamView();
         renderExamQuestion();
-      } else if (nextIdx >= examDeck.length) {
-        const allLocked = examDeck.every(q => Boolean(examLockedResults[q.id]));
-        if (allLocked) {
-          document.getElementById("examActiveScreen").classList.add("hidden");
-          document.getElementById("examResultsScreen").classList.remove("hidden");
-          renderResultsScreen();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+      } else if (nextIdx >= examDeck.length && examDeck.every(q => Boolean(examLockedResults[q.id]))) {
+        document.getElementById("examActiveScreen").classList.add("hidden");
+        document.getElementById("examResultsScreen").classList.remove("hidden");
+        renderResultsScreen();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
 
     function renderResultsScreen() {
-      const t = UI_STRINGS[examLang];
-      const total = examDeck.length;
+      const t = UI_STRINGS[examLang], total = examDeck.length;
       const correctCount = examDeck.filter(q => examLockedResults[q.id] && examLockedResults[q.id].isCorrect).length;
       const totalBonus = examDeck.reduce((sum, q) => sum + ((examLockedResults[q.id] && examLockedResults[q.id].bonusPoints) || 0), 0);
       const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
       const passed = correctCount === total && total > 0;
       const bonusSuffix = totalBonus > 0 ? ` (+${totalBonus} ${totalBonus === 1 ? t.bonusPtLabel : t.bonusPtsLabel})` : "";
 
-      const hero = document.getElementById("resultsHeroBanner");
-      const bottomWrap = document.getElementById("resultsBottomRetakeWrap");
-      const cardsWrap = document.getElementById("resultsCardsContainer");
-
+      const hero = document.getElementById("resultsHeroBanner"), bottomWrap = document.getElementById("resultsBottomRetakeWrap"), cardsWrap = document.getElementById("resultsCardsContainer");
       if (passed) {
         hero.className = "rounded-2xl p-6 sm:p-8 border border-emerald-500/50 bg-gradient-to-br from-[#111827] via-[#0f2922] to-[#111827] shadow-2xl";
-        hero.innerHTML = `
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-extrabold uppercase mb-3">
-                ✓ ${t.passedBadge}
-              </span>
-              <h2 class="text-2xl sm:text-3xl font-black text-white">${t.passedTitle}: ${escapeHTML(operatorName)}</h2>
-              <p class="text-slate-300 text-sm mt-2 max-w-2xl">${t.passedDesc}</p>
-            </div>
-            <div class="bg-[#0b1120] border border-emerald-500/40 rounded-2xl p-5 text-center shrink-0 min-w-[190px]">
-              <span class="text-xs font-mono uppercase text-slate-400">${t.finalScore}</span>
-              <div class="text-3xl sm:text-4xl font-black font-mono text-emerald-400 mt-1">${pct}%</div>
-              <div class="text-xs font-mono text-slate-300 mt-1">${correctCount} / ${total}${bonusSuffix}</div>
-            </div>
-          </div>
-        `;
-        bottomWrap.innerHTML = `
-          <button type="button" onclick="retakeEntireExam()"
-            class="px-6 py-3 rounded-xl bg-[#111827] hover:bg-[#1e293b] border border-[#1e293b] text-sm font-bold text-slate-200 cursor-pointer">
-            ${t.practiceAgainBtn}
-          </button>
-        `;
+        hero.innerHTML = `<div class="flex flex-col md:flex-row md:items-center justify-between gap-6"><div><span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-extrabold uppercase mb-3">✓ ${t.passedBadge}</span><h2 class="text-2xl sm:text-3xl font-black text-white">${t.passedTitle}: ${escapeHTML(operatorName)}</h2><p class="text-slate-300 text-sm mt-2 max-w-2xl">${t.passedDesc}</p></div><div class="bg-[#0b1120] border border-emerald-500/40 rounded-2xl p-5 text-center shrink-0 min-w-[190px]"><span class="text-xs font-mono uppercase text-slate-400">${t.finalScore}</span><div class="text-3xl sm:text-4xl font-black font-mono text-emerald-400 mt-1">${pct}%</div><div class="text-xs font-mono text-slate-300 mt-1">${correctCount} / ${total}${bonusSuffix}</div></div></div>`;
+        bottomWrap.innerHTML = `<button type="button" onclick="retakeEntireExam()" class="px-6 py-3 rounded-xl bg-[#111827] hover:bg-[#1e293b] border border-[#1e293b] text-sm font-bold text-slate-200 cursor-pointer">${t.practiceAgainBtn}</button>`;
       } else {
         hero.className = "rounded-2xl p-6 sm:p-8 border border-rose-500/50 bg-gradient-to-br from-[#111827] via-[#2b141c] to-[#111827] shadow-2xl";
-        hero.innerHTML = `
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <span class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono font-extrabold uppercase mb-3">
-                ✕ ${t.failedBadge}
-              </span>
-              <h2 class="text-2xl sm:text-3xl font-black text-white">${t.failedTitle} (${escapeHTML(operatorName)})</h2>
-              <p class="text-slate-300 text-sm mt-2 max-w-2xl">${t.failedDesc}</p>
-              <button type="button" onclick="retakeEntireExam()"
-                class="mt-4 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">
-                ↻ ${t.retakeBtn}
-              </button>
-            </div>
-            <div class="bg-[#0b1120] border border-rose-500/40 rounded-2xl p-5 text-center shrink-0 min-w-[190px]">
-              <span class="text-xs font-mono uppercase text-slate-400">${t.attempt} #${attemptCounter}</span>
-              <div class="text-3xl sm:text-4xl font-black font-mono text-rose-400 mt-1">${pct}%</div>
-              <div class="text-xs font-mono text-slate-300 mt-1">${correctCount} / ${total}${bonusSuffix}</div>
-            </div>
-          </div>
-        `;
-        bottomWrap.innerHTML = `
-          <button type="button" onclick="retakeEntireExam()"
-            class="px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow-xl cursor-pointer">
-            ↻ ${t.retakeBtn}
-          </button>
-        `;
+        hero.innerHTML = `<div class="flex flex-col md:flex-row md:items-center justify-between gap-6"><div><span class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono font-extrabold uppercase mb-3">✕ ${t.failedBadge}</span><h2 class="text-2xl sm:text-3xl font-black text-white">${t.failedTitle} (${escapeHTML(operatorName)})</h2><p class="text-slate-300 text-sm mt-2 max-w-2xl">${t.failedDesc}</p><button type="button" onclick="retakeEntireExam()" class="mt-4 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">↻ ${t.retakeBtn}</button></div><div class="bg-[#0b1120] border border-rose-500/40 rounded-2xl p-5 text-center shrink-0 min-w-[190px]"><span class="text-xs font-mono uppercase text-slate-400">${t.attempt} #${attemptCounter}</span><div class="text-3xl sm:text-4xl font-black font-mono text-rose-400 mt-1">${pct}%</div><div class="text-xs font-mono text-slate-300 mt-1">${correctCount} / ${total}${bonusSuffix}</div></div></div>`;
+        bottomWrap.innerHTML = `<button type="button" onclick="retakeEntireExam()" class="px-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow-xl cursor-pointer">↻ ${t.retakeBtn}</button>`;
       }
 
       cardsWrap.innerHTML = "";
@@ -1437,51 +1217,14 @@
           : (q.correctList || []).join(" + ");
         const thumbSrc = getQuestionImageSrc(q);
         const card = document.createElement("div");
-        card.className = `bg-[#111827] border rounded-2xl p-4 sm:p-5 ${
-          res.isCorrect ? "border-emerald-500/35" : "border-rose-500/50"
-        }`;
-        card.innerHTML = `
-          <div class="flex flex-col sm:flex-row gap-4 items-start">
-            ${thumbSrc
-              ? `<img src="${thumbSrc}" onclick="openLightboxWithSrc('${thumbSrc}', '${t.frame} #${idx + 1}')" class="w-full sm:w-48 h-32 object-cover rounded-xl border border-[#1e293b] cursor-zoom-in shrink-0" />`
-              : `<div class="w-full sm:w-48 h-32 rounded-xl bg-[#0b1120] border border-[#1e293b] flex items-center justify-center text-xs font-mono text-slate-500 shrink-0">${escapeHTML(q.expectedFilename)}</div>`
-            }
-            <div class="flex-1 min-w-0 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-mono text-slate-400">${t.frame} #${idx + 1} (${escapeHTML(q.expectedFilename)})</span>
-                <div class="flex items-center gap-2">
-                  ${res.bonusPoints > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-xs font-bold">★ +${res.bonusPoints}</span>` : ""}
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${
-                    res.isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
-                  }">${res.isCorrect ? t.correctBadge : t.incorrectBadge}</span>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]">
-                  <span class="block text-[10px] font-mono uppercase text-slate-400">${t.yourAnswer}</span>
-                  <span class="font-bold ${res.isCorrect ? "text-emerald-300" : "text-rose-300"}">${escapeHTML(res.userSummary)}</span>
-                </div>
-                <div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]">
-                  <span class="block text-[10px] font-mono uppercase text-slate-400">${t.expectedAnswer}</span>
-                  <span class="font-bold text-emerald-300">${escapeHTML(expectedStr)}</span>
-                </div>
-              </div>
-              ${res.conflictMessages && res.conflictMessages.length > 0
-                ? `<div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">${escapeHTML(res.conflictMessages.join("\n"))}</div>`
-                : ""
-              }
-              <div class="p-3 rounded-xl bg-[#0b1120] border-l-4 ${res.isCorrect ? "border-emerald-500" : "border-amber-500"} text-xs text-slate-300 leading-relaxed whitespace-pre-line">
-                <strong class="text-white">${t.qaRulePrefix}</strong> ${escapeHTML(getLocalizedExplanation(q))}
-              </div>
-            </div>
-          </div>
-        `;
+        card.className = `bg-[#111827] border rounded-2xl p-4 sm:p-5 ${res.isCorrect ? "border-emerald-500/35" : "border-rose-500/50"}`;
+        card.innerHTML = `<div class="flex flex-col sm:flex-row gap-4 items-start">${thumbSrc ? `<img src="${thumbSrc}" onclick="openLightboxWithSrc('${thumbSrc}', '${t.frame} #${idx + 1}')" class="w-full sm:w-48 h-32 object-cover rounded-xl border border-[#1e293b] cursor-zoom-in shrink-0" />` : `<div class="w-full sm:w-48 h-32 rounded-xl bg-[#0b1120] border border-[#1e293b] flex items-center justify-center text-xs font-mono text-slate-500 shrink-0">${escapeHTML(q.expectedFilename)}</div>`}<div class="flex-1 min-w-0 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-mono text-slate-400">${t.frame} #${idx + 1} (${escapeHTML(q.expectedFilename)})</span><div class="flex items-center gap-2">${res.bonusPoints > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-xs font-bold">★ +${res.bonusPoints}</span>` : ""}<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${res.isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">${res.isCorrect ? t.correctBadge : t.incorrectBadge}</span></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]"><span class="block text-[10px] font-mono uppercase text-slate-400">${t.yourAnswer}</span><span class="font-bold ${res.isCorrect ? "text-emerald-300" : "text-rose-300"}">${escapeHTML(res.userSummary)}</span></div><div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]"><span class="block text-[10px] font-mono uppercase text-slate-400">${t.expectedAnswer}</span><span class="font-bold text-emerald-300">${escapeHTML(expectedStr)}</span></div></div>${res.conflictMessages && res.conflictMessages.length > 0 ? `<div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">${escapeHTML(res.conflictMessages.join("\n"))}</div>` : ""}<div class="p-3 rounded-xl bg-[#0b1120] border-l-4 ${res.isCorrect ? "border-emerald-500" : "border-amber-500"} text-xs text-slate-300 leading-relaxed whitespace-pre-line"><strong class="text-white">${t.qaRulePrefix}</strong> ${escapeHTML(getLocalizedExplanation(q))}</div></div></div>`;
         cardsWrap.appendChild(card);
       });
     }
 
     // =========================================================
-    // EXAM VIEWPORT ZOOM, PAN & LIGHTBOX
+    // EXAM VIEWPORT CURSOR-TARGETED ZOOM, PAN & LIGHTBOX
     // =========================================================
     function clampExamPan(nextPanX, nextPanY, nextZoom) {
       const vp = document.getElementById("examImageViewport");
@@ -1495,17 +1238,12 @@
     }
 
     function applyExamZoomTransform() {
-      const stage = document.getElementById("examZoomStage");
-      const label = document.getElementById("examZoomLevel");
+      const stage = document.getElementById("examZoomStage"), label = document.getElementById("examZoomLevel");
       const clamped = clampExamPan(examPanX, examPanY, examZoom);
       examPanX = clamped.x;
       examPanY = clamped.y;
-      if (stage) {
-        stage.style.transform = `translate(${examPanX}px, ${examPanY}px) scale(${examZoom})`;
-      }
-      if (label) {
-        label.textContent = `${Math.round(examZoom * 100)}%`;
-      }
+      if (stage) stage.style.transform = `translate(${examPanX}px, ${examPanY}px) scale(${examZoom})`;
+      if (label) label.textContent = `${Math.round(examZoom * 100)}%`;
     }
 
     function zoomExamAtPoint(newZoom, pivotX, pivotY) {
@@ -1527,9 +1265,7 @@
 
     function adjustExamZoom(delta) {
       const vp = document.getElementById("examImageViewport");
-      const pivotX = vp ? vp.clientWidth / 2 : 0;
-      const pivotY = vp ? vp.clientHeight / 2 : 0;
-      zoomExamAtPoint(examZoom + delta, pivotX, pivotY);
+      zoomExamAtPoint(examZoom + delta, vp ? vp.clientWidth / 2 : 0, vp ? vp.clientHeight / 2 : 0);
     }
 
     function resetExamView() {
@@ -1542,17 +1278,13 @@
     function initExamViewportPanAndZoom() {
       const vp = document.getElementById("examImageViewport");
       if (!vp) return;
-      let isPanning = false;
-      let startX = 0;
-      let startY = 0;
+      let isPanning = false, startX = 0, startY = 0;
 
       vp.addEventListener("wheel", (e) => {
         e.preventDefault();
         const rect = vp.getBoundingClientRect();
-        const cursorX = e.clientX - rect.left;
-        const cursorY = e.clientY - rect.top;
         const factor = e.deltaY < 0 ? 1.22 : 1 / 1.22;
-        zoomExamAtPoint(examZoom * factor, cursorX, cursorY);
+        zoomExamAtPoint(examZoom * factor, e.clientX - rect.left, e.clientY - rect.top);
       }, { passive: false });
 
       vp.addEventListener("mousedown", (e) => {
@@ -1569,14 +1301,11 @@
         applyExamZoomTransform();
       });
 
-      window.addEventListener("mouseup", () => {
-        isPanning = false;
-      });
+      window.addEventListener("mouseup", () => { isPanning = false; });
     }
 
     function openExamLightbox() {
-      const q = examDeck[examQIdx];
-      const src = getQuestionImageSrc(q);
+      const q = examDeck[examQIdx], src = getQuestionImageSrc(q);
       if (!q || !src) return;
       openLightboxWithSrc(src, `${UI_STRINGS[examLang].frame} ${examQIdx + 1} / ${examDeck.length}`);
     }
@@ -1610,50 +1339,29 @@
       if (b.shapeType === "polygon" && Array.isArray(b.points) && b.points.length >= 1) {
         let best = b.points[0];
         b.points.forEach(p => {
-          if (p.y < best.y - 0.05 || (Math.abs(p.y - best.y) <= 0.05 && p.x < best.x)) {
-            best = p;
-          }
+          if (p.y < best.y - 0.05 || (Math.abs(p.y - best.y) <= 0.05 && p.x < best.x)) best = p;
         });
         return { x: best.x, y: best.y };
       }
-      const x = Number(b.x) || 0;
-      const y = Number(b.y) || 0;
-      const w = Number(b.w) || 0;
-      const h = Number(b.h) || 0;
-      const rot = Number(b.rotation) || 0;
-      const corners = [
-        { x, y },
-        { x: x + w, y },
-        { x: x + w, y: y + h },
-        { x, y: y + h }
-      ];
+      const x = Number(b.x) || 0, y = Number(b.y) || 0, w = Number(b.w) || 0, h = Number(b.h) || 0, rot = Number(b.rotation) || 0;
+      const corners = [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
       if (!rot) return corners[0];
-      const cx = x + w / 2;
-      const cy = y + h / 2;
-      const rad = (rot * Math.PI) / 180;
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
+      const cx = x + w / 2, cy = y + h / 2, rad = (rot * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
       const rotated = corners.map(c => ({
         x: cx + (c.x - cx) * cos - (c.y - cy) * sin,
         y: cy + (c.x - cx) * sin + (c.y - cy) * cos
       }));
       let best = rotated[0];
       rotated.forEach(p => {
-        if (p.y < best.y - 0.05 || (Math.abs(p.y - best.y) <= 0.05 && p.x < best.x)) {
-          best = p;
-        }
+        if (p.y < best.y - 0.05 || (Math.abs(p.y - best.y) <= 0.05 && p.x < best.x)) best = p;
       });
       return best;
     }
 
     function appendSvgLabelTag(svg, anchorX, anchorY, text, bgColor, textColor, borderStroke, scale, secondaryTag) {
-      const aspect = Number(svg.dataset.aspect) || (16 / 9);
-      const s = scale || 1.35;
-      const fontSizeY = 1.75 * s;
-      const padY = 0.48 * s;
-      const tagH = fontSizeY + padY * 2;
-      const charW = (fontSizeY * 0.58) / aspect;
-      const padX = (0.75 * s) / aspect;
+      const aspect = Number(svg.dataset.aspect) || (16 / 9), s = scale || 1.35;
+      const fontSizeY = 1.75 * s, padY = 0.48 * s, tagH = fontSizeY + padY * 2;
+      const charW = (fontSizeY * 0.58) / aspect, padX = (0.75 * s) / aspect;
       const primaryW = Math.min(92, text.length * charW + padX * 2);
       const gapX = 0.45 / aspect;
       const secondaryW = secondaryTag ? Math.min(92, secondaryTag.text.length * charW + padX * 2) : 0;
@@ -1664,10 +1372,8 @@
 
       const placed = svg._placedLabelRects || [];
       const overlaps = (rx, ry) => placed.some(r =>
-        rx < r.x + r.w + 0.4 &&
-        rx + totalGroupW + 0.4 > r.x &&
-        ry < r.y + r.h + 0.3 &&
-        ry + tagH + 0.3 > r.y
+        rx < r.x + r.w + 0.4 && rx + totalGroupW + 0.4 > r.x &&
+        ry < r.y + r.h + 0.3 && ry + tagH + 0.3 > r.y
       );
 
       if (overlaps(tagX, tagY)) {
@@ -1682,11 +1388,7 @@
         for (const cand of candidates) {
           const cx = Math.max(0.5, Math.min(99.5 - totalGroupW, cand.x));
           const cy = Math.max(0.5, Math.min(99.5 - tagH, cand.y));
-          if (!overlaps(cx, cy)) {
-            tagX = cx;
-            tagY = cy;
-            break;
-          }
+          if (!overlaps(cx, cy)) { tagX = cx; tagY = cy; break; }
         }
       }
 
@@ -1750,9 +1452,7 @@
     }
 
     function renderExamSvgOverlay() {
-      const q = examDeck[examQIdx];
-      const svg = document.getElementById("examSvgOverlay");
-      const img = document.getElementById("examRoadImg");
+      const q = examDeck[examQIdx], svg = document.getElementById("examSvgOverlay"), img = document.getElementById("examRoadImg");
       if (!svg || !q) return;
 
       const natW = (img && img.naturalWidth) ? img.naturalWidth : 1280;
@@ -1777,12 +1477,7 @@
         const isTargetMode = q.type === "dragdrop";
         const isSelectedTarget = isTargetMode && !locked && box.id === activeTargetBoxId;
 
-        let strokeColor = meta.color;
-        let isDashed = false;
-        let labelText = `#${origIdx + 1} ${box.label}`;
-        let labelBgColor = meta.color;
-        let labelTextColor = "#020617";
-        let secondaryWrongTag = null;
+        let strokeColor = meta.color, isDashed = false, labelText = `#${origIdx + 1} ${box.label}`, labelBgColor = meta.color, labelTextColor = "#020617", secondaryWrongTag = null;
 
         if (isTargetMode && !locked) {
           const assignedLbl = draftMap[box.id];
@@ -1799,8 +1494,7 @@
             labelText = `#${origIdx + 1} ?`;
           }
         } else if (isTargetMode && locked) {
-          const assignedLbl = draftMap[box.id];
-          const ok = assignedLbl === box.label;
+          const assignedLbl = draftMap[box.id], ok = assignedLbl === box.label;
           strokeColor = meta.color;
           labelText = ok ? `#${origIdx + 1} ✓ ${box.label}` : `#${origIdx + 1} ${box.label}`;
           labelBgColor = meta.color;
@@ -1825,9 +1519,7 @@
             node.setAttribute("y", box.y);
             node.setAttribute("width", box.w);
             node.setAttribute("height", box.h);
-            if (box.rotation) {
-              node.setAttribute("transform", `rotate(${box.rotation} ${box.x + box.w / 2} ${box.y + box.h / 2})`);
-            }
+            if (box.rotation) node.setAttribute("transform", `rotate(${box.rotation} ${box.x + box.w / 2} ${box.y + box.h / 2})`);
           }
           node.setAttribute("fill", "rgba(0,0,0,0.001)");
           node.setAttribute("vector-effect", "non-scaling-stroke");
@@ -1859,17 +1551,7 @@
         }
 
         svg.appendChild(el);
-        appendSvgLabelTag(
-          svg,
-          anchor.x,
-          anchor.y,
-          labelText,
-          labelBgColor,
-          labelTextColor,
-          isSelectedTarget ? "#ffffff" : null,
-          1.38,
-          secondaryWrongTag
-        );
+        appendSvgLabelTag(svg, anchor.x, anchor.y, labelText, labelBgColor, labelTextColor, isSelectedTarget ? "#ffffff" : null, 1.38, secondaryWrongTag);
       });
     }
 
@@ -1882,17 +1564,14 @@
 
     function renderEditorScanBank() {
       updateHeaderBadges();
-      const stagingSec = document.getElementById("editorStagingSection");
-      const stagingListEl = document.getElementById("editorStagingList");
-      const stagingCountBadge = document.getElementById("editorStagingCountBadge");
+      const stagingSec = document.getElementById("editorStagingSection"), stagingListEl = document.getElementById("editorStagingList"), stagingCountBadge = document.getElementById("editorStagingCountBadge");
       if (stagingSec && stagingListEl) {
         if (stagingQuestions.length > 0) {
           stagingSec.classList.remove("hidden");
           if (stagingCountBadge) stagingCountBadge.textContent = String(stagingQuestions.length);
           stagingListEl.innerHTML = "";
           stagingQuestions.forEach((q, idx) => {
-            const isActive = editorActiveList === "staging" && editorQIdx === idx;
-            const row = document.createElement("div");
+            const isActive = editorActiveList === "staging" && editorQIdx === idx, row = document.createElement("div");
             row.className = `p-2 rounded-xl border text-xs flex items-center justify-between gap-1.5 cursor-pointer transition-all ${
               isActive ? "bg-amber-500/20 border-amber-400 text-white" : "bg-[#0b1120] hover:bg-[#1e293b]/70 border-[#1e293b] text-slate-300"
             }`;
@@ -1941,8 +1620,7 @@
       renderEditorScanBank();
       if (!q) return;
 
-      const badge = document.getElementById("editorActiveQBadge");
-      const moveBtn = document.getElementById("btnMoveActiveToFinal");
+      const badge = document.getElementById("editorActiveQBadge"), moveBtn = document.getElementById("btnMoveActiveToFinal");
       if (editorActiveList === "staging") {
         if (badge) badge.textContent = `NEW #${editorQIdx + 1}`;
         if (moveBtn) moveBtn.classList.remove("hidden");
@@ -1958,8 +1636,7 @@
       document.getElementById("editorExplanationFrInput").value = q.explanationFr || "";
 
       const img = document.getElementById("editorRoadImg");
-      img.onload = () => renderEditorSvgOverlay();
-      img.src = q.imageData || "";
+      loadQuestionImageIntoElement(img, q, () => renderEditorSvgOverlay(), () => renderEditorSvgOverlay());
 
       updateEditorTypeButtons(q.type);
       renderEditorAnswerChecklists(q);
@@ -2065,35 +1742,23 @@
             : "px-2 py-2 rounded-lg border text-[11px] font-bold transition-all cursor-pointer bg-[#0b1120] border-[#1e293b] text-slate-300";
         }
       });
-      const ddHint = document.getElementById("editorDragDropHint");
-      const classSec = document.getElementById("editorClassificationAnswersSection");
+      const ddHint = document.getElementById("editorDragDropHint"), classSec = document.getElementById("editorClassificationAnswersSection");
       if (ddHint && classSec) {
-        if (activeType === "dragdrop") {
-          ddHint.classList.remove("hidden");
-          classSec.classList.add("hidden");
-        } else {
-          ddHint.classList.add("hidden");
-          classSec.classList.remove("hidden");
-        }
+        if (activeType === "dragdrop") { ddHint.classList.remove("hidden"); classSec.classList.add("hidden"); }
+        else { ddHint.classList.add("hidden"); classSec.classList.remove("hidden"); }
       }
     }
 
     function renderEditorAnswerChecklists(q) {
-      const mainWrap = document.getElementById("editorMainDistressList");
-      const secWrap = document.getElementById("editorSecondaryDistressList");
-      const altWrap = document.getElementById("editorAlternativeList");
-      const permWrap = document.getElementById("editorPermittedOptionsList");
+      const mainWrap = document.getElementById("editorMainDistressList"), secWrap = document.getElementById("editorSecondaryDistressList");
+      const altWrap = document.getElementById("editorAlternativeList"), permWrap = document.getElementById("editorPermittedOptionsList");
       if (!mainWrap || !secWrap || !altWrap || !permWrap) return;
 
-      const mainSet = new Set(q.correctList || []);
-      const secSet = new Set(q.secondaryDistresses || []);
-      const altPairs = q.alternativePairs || [];
-      const permSet = new Set(q.permittedOptions || []);
+      const mainSet = new Set(q.correctList || []), secSet = new Set(q.secondaryDistresses || []), altPairs = q.alternativePairs || [], permSet = new Set(q.permittedOptions || []);
 
       mainWrap.innerHTML = "";
       DISTRESS_PALETTE.forEach(p => {
-        const checked = mainSet.has(p.label);
-        const row = document.createElement("label");
+        const checked = mainSet.has(p.label), row = document.createElement("label");
         row.className = "flex items-center gap-2 px-2 py-1 rounded hover:bg-[#111827] text-xs cursor-pointer";
         row.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} onchange="toggleEditorMainDistress('${escapeHTML(p.label)}', this.checked)" class="accent-emerald-400" /><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${p.color}"></span><span class="${checked ? "text-emerald-300 font-bold" : "text-slate-300"} truncate">${escapeHTML(p.label)}</span>`;
         mainWrap.appendChild(row);
@@ -2102,8 +1767,7 @@
       secWrap.innerHTML = "";
       DISTRESS_PALETTE.forEach(p => {
         if (mainSet.has(p.label)) return;
-        const checked = secSet.has(p.label);
-        const row = document.createElement("label");
+        const checked = secSet.has(p.label), row = document.createElement("label");
         row.className = "flex items-center gap-2 px-2 py-1 rounded hover:bg-[#111827] text-xs cursor-pointer";
         row.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} onchange="toggleEditorSecondaryDistress('${escapeHTML(p.label)}', this.checked)" class="accent-amber-400" /><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${p.color}"></span><span class="${checked ? "text-amber-300 font-bold" : "text-slate-300"} truncate">${escapeHTML(p.label)}</span>`;
         secWrap.appendChild(row);
@@ -2113,8 +1777,7 @@
       const mainChoices = q.correctList || [];
       DISTRESS_PALETTE.forEach(p => {
         if (mainSet.has(p.label) || secSet.has(p.label)) return;
-        const existingPair = altPairs.find(pair => pair.alt === p.label);
-        const isChecked = Boolean(existingPair);
+        const existingPair = altPairs.find(pair => pair.alt === p.label), isChecked = Boolean(existingPair);
         const container = document.createElement("div");
         container.className = "px-2 py-1 rounded hover:bg-[#111827] space-y-1";
         const labelRow = document.createElement("label");
@@ -2139,8 +1802,7 @@
 
       permWrap.innerHTML = "";
       DISTRESS_PALETTE.forEach(p => {
-        const isIncluded = permSet.size === 0 || permSet.has(p.label);
-        const row = document.createElement("label");
+        const isIncluded = permSet.size === 0 || permSet.has(p.label), row = document.createElement("label");
         row.className = "flex items-center gap-2 px-2 py-1 rounded hover:bg-[#111827] text-xs cursor-pointer";
         row.innerHTML = `<input type="checkbox" ${isIncluded ? "checked" : ""} onchange="toggleEditorPermittedOption('${escapeHTML(p.label)}', this.checked)" class="accent-[#06b6d4]" /><span class="${isIncluded ? "text-slate-200" : "text-slate-500"} truncate">${escapeHTML(p.label)}</span>`;
         permWrap.appendChild(row);
@@ -2178,12 +1840,8 @@
       const q = getActiveEditorQuestion();
       if (!q) return;
       const list = new Set(q.secondaryDistresses || []);
-      if (checked) {
-        list.add(label);
-        q.alternativePairs = (q.alternativePairs || []).filter(p => p.alt !== label);
-      } else {
-        list.delete(label);
-      }
+      if (checked) { list.add(label); q.alternativePairs = (q.alternativePairs || []).filter(p => p.alt !== label); }
+      else list.delete(label);
       q.secondaryDistresses = [...list];
       saveDraftToLocalStorage();
       renderEditorAnswerChecklists(q);
@@ -2194,9 +1852,7 @@
       const q = getActiveEditorQuestion();
       if (!q) return;
       let pairs = (q.alternativePairs || []).filter(p => p.alt !== altLabel);
-      if (checked) {
-        pairs.push({ alt: altLabel, target: q.correctList[0] || DISTRESS_PALETTE[0].label });
-      }
+      if (checked) pairs.push({ alt: altLabel, target: q.correctList[0] || DISTRESS_PALETTE[0].label });
       q.alternativePairs = pairs;
       saveDraftToLocalStorage();
       renderEditorAnswerChecklists(q);
@@ -2206,9 +1862,7 @@
     function updateEditorAlternativeTarget(altLabel, targetLabel) {
       const q = getActiveEditorQuestion();
       if (!q) return;
-      q.alternativePairs = (q.alternativePairs || []).map(p =>
-        p.alt === altLabel ? { alt: p.alt, target: targetLabel } : p
-      );
+      q.alternativePairs = (q.alternativePairs || []).map(p => p.alt === altLabel ? { alt: p.alt, target: targetLabel } : p);
       saveDraftToLocalStorage();
     }
 
@@ -2227,11 +1881,7 @@
     function filterEditorPermittedToCorrectOnly() {
       const q = getActiveEditorQuestion();
       if (!q) return;
-      const needed = new Set([
-        ...(q.correctList || []),
-        ...(q.secondaryDistresses || []),
-        ...((q.alternativePairs || []).map(p => p.alt))
-      ]);
+      const needed = new Set([...(q.correctList || []), ...(q.secondaryDistresses || []), ...((q.alternativePairs || []).map(p => p.alt))]);
       if (needed.size <= 1) {
         const extra = DISTRESS_PALETTE.find(p => !needed.has(p.label));
         if (extra) needed.add(extra.label);
@@ -2254,9 +1904,7 @@
       if (!q) return;
       const frText = OPERATOR_NOTE_PRESETS_FR[enText] || "";
       q.operatorNote = q.operatorNote && q.operatorNote.trim() ? `${q.operatorNote.trim()} ${enText}` : enText;
-      if (frText) {
-        q.operatorNoteFr = q.operatorNoteFr && q.operatorNoteFr.trim() ? `${q.operatorNoteFr.trim()} ${frText}` : frText;
-      }
+      if (frText) q.operatorNoteFr = q.operatorNoteFr && q.operatorNoteFr.trim() ? `${q.operatorNoteFr.trim()} ${frText}` : frText;
       document.getElementById("editorOperatorNoteInput").value = q.operatorNote;
       document.getElementById("editorOperatorNoteFrInput").value = q.operatorNoteFr;
       saveDraftToLocalStorage();
@@ -2267,25 +1915,16 @@
     function renderEditorQaPresetPills(q) {
       const wrap = document.getElementById("editorQaPresetPills");
       if (!wrap || !q) return;
-      const activeLabels = new Set([
-        ...(q.correctList || []),
-        ...(q.secondaryDistresses || []),
-        ...((q.alternativePairs || []).map(p => p.alt)),
-        ...((q.boxes || []).map(b => b.label))
-      ]);
+      const activeLabels = new Set([...(q.correctList || []), ...(q.secondaryDistresses || []), ...((q.alternativePairs || []).map(p => p.alt)), ...((q.boxes || []).map(b => b.label))]);
       const ordered = DISTRESS_PALETTE.map(p => p.label).filter(l => activeLabels.has(l));
       const pillsToRender = ordered.length > 0 ? ordered : DISTRESS_PALETTE.map(p => p.label);
       if (!pillsToRender.includes(selectedSopPillLabel)) selectedSopPillLabel = pillsToRender[0];
       wrap.innerHTML = "";
       pillsToRender.forEach(lbl => {
-        const isSel = lbl === selectedSopPillLabel;
-        const btn = document.createElement("button");
+        const isSel = lbl === selectedSopPillLabel, btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = lbl;
-        btn.onclick = () => {
-          selectedSopPillLabel = lbl;
-          renderEditorQaPresetPills(q);
-        };
+        btn.onclick = () => { selectedSopPillLabel = lbl; renderEditorQaPresetPills(q); };
         btn.className = `px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
           isSel ? "bg-cyan-500/20 border-[#06b6d4] text-cyan-200" : "bg-[#111827] border-[#1e293b] text-slate-400 hover:text-slate-200"
         }`;
@@ -2322,11 +1961,8 @@
     }
 
     function populateLabelDropdowns() {
-      const defaultSel = document.getElementById("editorDefaultLabelSelect");
-      const shapeSel = document.getElementById("editorSelectedShapeLabel");
-      const optionsHTML = DISTRESS_PALETTE.map(p =>
-        `<option value="${escapeHTML(p.label)}">${escapeHTML(p.label)}</option>`
-      ).join("");
+      const defaultSel = document.getElementById("editorDefaultLabelSelect"), shapeSel = document.getElementById("editorSelectedShapeLabel");
+      const optionsHTML = DISTRESS_PALETTE.map(p => `<option value="${escapeHTML(p.label)}">${escapeHTML(p.label)}</option>`).join("");
       if (defaultSel) defaultSel.innerHTML = optionsHTML;
       if (shapeSel) shapeSel.innerHTML = optionsHTML;
     }
@@ -2352,22 +1988,18 @@
       renderEditorSvgOverlay();
     }
 
-    function setEditorDefaultLabel(lbl) {
-      defaultDrawLabel = lbl;
-    }
+    function setEditorDefaultLabel(lbl) { defaultDrawLabel = lbl; }
 
     function adjustEditorZoom(delta) {
       editorZoom = Math.max(0.6, Math.min(3.5, Number((editorZoom + delta).toFixed(2))));
-      const stage = document.getElementById("editorZoomStage");
-      const lbl = document.getElementById("editorZoomLabel");
+      const stage = document.getElementById("editorZoomStage"), lbl = document.getElementById("editorZoomLabel");
       if (stage) stage.style.width = `${Math.round(editorZoom * 100)}%`;
       if (lbl) lbl.textContent = `${Math.round(editorZoom * 100)}%`;
     }
 
     function resetEditorZoom() {
       editorZoom = 1;
-      const stage = document.getElementById("editorZoomStage");
-      const lbl = document.getElementById("editorZoomLabel");
+      const stage = document.getElementById("editorZoomStage"), lbl = document.getElementById("editorZoomLabel");
       if (stage) stage.style.width = "100%";
       if (lbl) lbl.textContent = "100%";
     }
@@ -2383,13 +2015,7 @@
     function finishActivePolygon() {
       const q = getActiveEditorQuestion();
       if (!q || activePolygonPoints.length < 3) return;
-      const poly = {
-        id: `b_${Date.now()}`,
-        shapeType: "polygon",
-        label: defaultDrawLabel,
-        points: [...activePolygonPoints],
-        rotation: 0
-      };
+      const poly = { id: `b_${Date.now()}`, shapeType: "polygon", label: defaultDrawLabel, points: [...activePolygonPoints], rotation: 0 };
       q.boxes.push(poly);
       selectedShapeId = poly.id;
       activePolygonPoints = [];
@@ -2410,15 +2036,11 @@
     }
 
     function renderEditorShapesList() {
-      const q = getActiveEditorQuestion();
-      const listEl = document.getElementById("editorShapesList");
-      const propsEl = document.getElementById("editorSelectedShapeProps");
+      const q = getActiveEditorQuestion(), listEl = document.getElementById("editorShapesList"), propsEl = document.getElementById("editorSelectedShapeProps");
       if (!listEl || !q) return;
       listEl.innerHTML = "";
       (q.boxes || []).forEach((b, idx) => {
-        const meta = getLabelMeta(b.label);
-        const isSel = b.id === selectedShapeId;
-        const row = document.createElement("div");
+        const meta = getLabelMeta(b.label), isSel = b.id === selectedShapeId, row = document.createElement("div");
         row.className = `px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 cursor-pointer ${
           isSel ? "bg-cyan-500/15 border-[#06b6d4] text-white" : "bg-[#111827] hover:bg-[#1e293b] border-[#1e293b] text-slate-300"
         }`;
@@ -2433,19 +2055,15 @@
         if (selDropdown) selDropdown.value = selShape.label;
         const rotWrap = document.getElementById("editorRotationControls");
         if (rotWrap) {
-          if (selShape.shapeType === "polygon") {
-            rotWrap.classList.add("hidden");
-          } else {
+          if (selShape.shapeType === "polygon") rotWrap.classList.add("hidden");
+          else {
             rotWrap.classList.remove("hidden");
-            const slider = document.getElementById("editorShapeRotationSlider");
-            const valEl = document.getElementById("editorRotationVal");
+            const slider = document.getElementById("editorShapeRotationSlider"), valEl = document.getElementById("editorRotationVal");
             if (slider) slider.value = Math.round(selShape.rotation || 0);
             if (valEl) valEl.textContent = `${Math.round(selShape.rotation || 0)}°`;
           }
         }
-      } else if (propsEl) {
-        propsEl.classList.add("hidden");
-      }
+      } else if (propsEl) propsEl.classList.add("hidden");
     }
 
     function updateSelectedShapeLabel(newLabel) {
@@ -2474,9 +2092,7 @@
       }
     }
 
-    function deleteSelectedShape() {
-      if (selectedShapeId) deleteShapeById(selectedShapeId);
-    }
+    function deleteSelectedShape() { if (selectedShapeId) deleteShapeById(selectedShapeId); }
 
     function deleteShapeById(shapeId) {
       const q = getActiveEditorQuestion();
@@ -2503,14 +2119,9 @@
     }
 
     function renderEditorSvgOverlay() {
-      const q = getActiveEditorQuestion();
-      const svg = document.getElementById("editorSvgOverlay");
-      const img = document.getElementById("editorRoadImg");
+      const q = getActiveEditorQuestion(), svg = document.getElementById("editorSvgOverlay"), img = document.getElementById("editorRoadImg");
       if (!svg || !q) return;
-
-      const natW = (img && img.naturalWidth) ? img.naturalWidth : 1280;
-      const natH = (img && img.naturalHeight) ? img.naturalHeight : 720;
-      const aspect = natW / Math.max(1, natH);
+      const natW = (img && img.naturalWidth) ? img.naturalWidth : 1280, natH = (img && img.naturalHeight) ? img.naturalHeight : 720, aspect = natW / Math.max(1, natH);
       svg.dataset.aspect = String(aspect);
       svg.setAttribute("viewBox", "0 0 100 100");
       svg.setAttribute("preserveAspectRatio", "none");
@@ -2522,9 +2133,7 @@
       let selectedRectToDecorate = null;
 
       indexed.forEach(({ box, origIdx }) => {
-        const meta = getLabelMeta(box.label);
-        const anchor = getShapeLabelAnchor(box);
-        const isSel = box.id === selectedShapeId;
+        const meta = getLabelMeta(box.label), anchor = getShapeLabelAnchor(box), isSel = box.id === selectedShapeId;
         let el;
         if (box.shapeType === "polygon" && Array.isArray(box.points) && box.points.length >= 3) {
           el = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
@@ -2535,9 +2144,7 @@
           el.setAttribute("y", box.y);
           el.setAttribute("width", box.w);
           el.setAttribute("height", box.h);
-          if (box.rotation) {
-            el.setAttribute("transform", `rotate(${box.rotation} ${box.x + box.w / 2} ${box.y + box.h / 2})`);
-          }
+          if (box.rotation) el.setAttribute("transform", `rotate(${box.rotation} ${box.x + box.w / 2} ${box.y + box.h / 2})`);
           if (isSel) selectedRectToDecorate = box;
         }
         el.setAttribute("fill", "rgba(0,0,0,0.001)");
@@ -2565,50 +2172,24 @@
       });
 
       if (selectedRectToDecorate) {
-        const b = selectedRectToDecorate;
-        const cx = b.x + b.w / 2;
-        const cy = b.y + b.h / 2;
-        const rot = Number(b.rotation) || 0;
-        const handlesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const b = selectedRectToDecorate, cx = b.x + b.w / 2, cy = b.y + b.h / 2, rot = Number(b.rotation) || 0, handlesGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
         if (rot) handlesGroup.setAttribute("transform", `rotate(${rot} ${cx} ${cy})`);
 
-        const stemLen = 4.2 * aspect;
-        const rotTipY = b.y - stemLen;
-        const stem = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        stem.setAttribute("x1", cx);
-        stem.setAttribute("y1", b.y);
-        stem.setAttribute("x2", cx);
-        stem.setAttribute("y2", rotTipY);
-        stem.setAttribute("stroke", "#38bdf8");
-        stem.setAttribute("stroke-width", "2.2");
-        stem.setAttribute("vector-effect", "non-scaling-stroke");
+        const stemLen = 4.2 * aspect, rotTipY = b.y - stemLen, stem = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        stem.setAttribute("x1", cx); stem.setAttribute("y1", b.y); stem.setAttribute("x2", cx); stem.setAttribute("y2", rotTipY);
+        stem.setAttribute("stroke", "#38bdf8"); stem.setAttribute("stroke-width", "2.2"); stem.setAttribute("vector-effect", "non-scaling-stroke");
         handlesGroup.appendChild(stem);
 
         const rotKnob = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-        rotKnob.setAttribute("cx", cx);
-        rotKnob.setAttribute("cy", rotTipY);
-        rotKnob.setAttribute("rx", 0.85);
-        rotKnob.setAttribute("ry", 0.85 * aspect);
-        rotKnob.setAttribute("fill", "#06b6d4");
-        rotKnob.setAttribute("stroke", "#ffffff");
-        rotKnob.setAttribute("stroke-width", "2");
-        rotKnob.setAttribute("vector-effect", "non-scaling-stroke");
+        rotKnob.setAttribute("cx", cx); rotKnob.setAttribute("cy", rotTipY); rotKnob.setAttribute("rx", 0.85); rotKnob.setAttribute("ry", 0.85 * aspect);
+        rotKnob.setAttribute("fill", "#06b6d4"); rotKnob.setAttribute("stroke", "#ffffff"); rotKnob.setAttribute("stroke-width", "2"); rotKnob.setAttribute("vector-effect", "non-scaling-stroke");
         rotKnob.style.cursor = "grab";
-        rotKnob.addEventListener("mousedown", (e) => {
-          e.stopPropagation();
-          canvasDragState = { mode: "rotateRect", box: b, aspect };
-        });
+        rotKnob.addEventListener("mousedown", (e) => { e.stopPropagation(); canvasDragState = { mode: "rotateRect", box: b, aspect }; });
         handlesGroup.appendChild(rotKnob);
 
         const moveGrip = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-        moveGrip.setAttribute("cx", cx);
-        moveGrip.setAttribute("cy", cy);
-        moveGrip.setAttribute("rx", 0.72);
-        moveGrip.setAttribute("ry", 0.72 * aspect);
-        moveGrip.setAttribute("fill", "rgba(6, 182, 212, 0.85)");
-        moveGrip.setAttribute("stroke", "#ffffff");
-        moveGrip.setAttribute("stroke-width", "1.8");
-        moveGrip.setAttribute("vector-effect", "non-scaling-stroke");
+        moveGrip.setAttribute("cx", cx); moveGrip.setAttribute("cy", cy); moveGrip.setAttribute("rx", 0.72); moveGrip.setAttribute("ry", 0.72 * aspect);
+        moveGrip.setAttribute("fill", "rgba(6, 182, 212, 0.85)"); moveGrip.setAttribute("stroke", "#ffffff"); moveGrip.setAttribute("stroke-width", "1.8"); moveGrip.setAttribute("vector-effect", "non-scaling-stroke");
         moveGrip.style.cursor = "move";
         moveGrip.addEventListener("mousedown", (e) => {
           e.stopPropagation();
@@ -2617,8 +2198,7 @@
         });
         handlesGroup.appendChild(moveGrip);
 
-        const rx = 0.68;
-        const ry = 0.68 * aspect;
+        const rx = 0.68, ry = 0.68 * aspect;
         [
           { key: "nw", hx: b.x, hy: b.y, cursor: "nwse-resize" },
           { key: "ne", hx: b.x + b.w, hy: b.y, cursor: "nesw-resize" },
@@ -2626,15 +2206,8 @@
           { key: "sw", hx: b.x, hy: b.y + b.h, cursor: "nesw-resize" }
         ].forEach(c => {
           const hRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-          hRect.setAttribute("x", c.hx - rx);
-          hRect.setAttribute("y", c.hy - ry);
-          hRect.setAttribute("width", rx * 2);
-          hRect.setAttribute("height", ry * 2);
-          hRect.setAttribute("rx", 0.2);
-          hRect.setAttribute("fill", "#ffffff");
-          hRect.setAttribute("stroke", "#06b6d4");
-          hRect.setAttribute("stroke-width", "2");
-          hRect.setAttribute("vector-effect", "non-scaling-stroke");
+          hRect.setAttribute("x", c.hx - rx); hRect.setAttribute("y", c.hy - ry); hRect.setAttribute("width", rx * 2); hRect.setAttribute("height", ry * 2); hRect.setAttribute("rx", 0.2);
+          hRect.setAttribute("fill", "#ffffff"); hRect.setAttribute("stroke", "#06b6d4"); hRect.setAttribute("stroke-width", "2"); hRect.setAttribute("vector-effect", "non-scaling-stroke");
           hRect.style.cursor = c.cursor;
           hRect.addEventListener("mousedown", (e) => {
             e.stopPropagation();
@@ -2652,8 +2225,7 @@
       }
 
       if (activePolygonPoints.length > 0) {
-        const meta = getLabelMeta(defaultDrawLabel);
-        const pts = polygonCursorPt ? [...activePolygonPoints, polygonCursorPt] : activePolygonPoints;
+        const meta = getLabelMeta(defaultDrawLabel), pts = polygonCursorPt ? [...activePolygonPoints, polygonCursorPt] : activePolygonPoints;
         const polyLine = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
         polyLine.setAttribute("points", pts.map(p => `${p.x},${p.y}`).join(" "));
         polyLine.setAttribute("fill", "none");
@@ -2665,14 +2237,10 @@
 
         activePolygonPoints.forEach((p, i) => {
           const dot = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-          dot.setAttribute("cx", p.x);
-          dot.setAttribute("cy", p.y);
-          dot.setAttribute("rx", i === 0 ? 0.75 : 0.5);
-          dot.setAttribute("ry", (i === 0 ? 0.75 : 0.5) * aspect);
+          dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+          dot.setAttribute("rx", i === 0 ? 0.75 : 0.5); dot.setAttribute("ry", (i === 0 ? 0.75 : 0.5) * aspect);
           dot.setAttribute("fill", i === 0 ? "#ffffff" : meta.color);
-          dot.setAttribute("stroke", "#020617");
-          dot.setAttribute("stroke-width", "1.5");
-          dot.setAttribute("vector-effect", "non-scaling-stroke");
+          dot.setAttribute("stroke", "#020617"); dot.setAttribute("stroke-width", "1.5"); dot.setAttribute("vector-effect", "non-scaling-stroke");
           svg.appendChild(dot);
         });
       }
@@ -2686,24 +2254,11 @@
         if (!q) return;
         const pt = getSvgPointerCoords(svg, e.clientX, e.clientY);
         if (editorTool === "select") {
-          if (selectedShapeId) {
-            selectedShapeId = null;
-            renderEditorShapesList();
-            renderEditorSvgOverlay();
-          }
+          if (selectedShapeId) { selectedShapeId = null; renderEditorShapesList(); renderEditorSvgOverlay(); }
           return;
         }
         if (editorTool === "rect") {
-          const newBox = {
-            id: `b_${Date.now()}`,
-            shapeType: "rect",
-            label: defaultDrawLabel,
-            x: pt.x,
-            y: pt.y,
-            w: 0.5,
-            h: 0.5,
-            rotation: 0
-          };
+          const newBox = { id: `b_${Date.now()}`, shapeType: "rect", label: defaultDrawLabel, x: pt.x, y: pt.y, w: 0.5, h: 0.5, rotation: 0 };
           q.boxes.push(newBox);
           selectedShapeId = newBox.id;
           canvasDragState = { mode: "drawRect", box: newBox, startX: pt.x, startY: pt.y };
@@ -2735,57 +2290,35 @@
           b.y = Math.max(-5, Math.min(99, canvasDragState.origY + (pt.y - canvasDragState.startY)));
           renderEditorSvgOverlay();
         } else if (canvasDragState && canvasDragState.mode === "rotateRect") {
-          const b = canvasDragState.box;
-          const aspect = canvasDragState.aspect || (16 / 9);
-          const cx = b.x + b.w / 2;
-          const cy = b.y + b.h / 2;
+          const b = canvasDragState.box, aspect = canvasDragState.aspect || (16 / 9), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
           let deg = (Math.atan2(pt.y - cy, (pt.x - cx) * aspect) * 180) / Math.PI + 90;
           if (deg > 180) deg -= 360;
           if (deg < -180) deg += 360;
           if (e.shiftKey) deg = Math.round(deg / 15) * 15;
           else {
             for (const snap of [-180, -135, -90, -45, 0, 45, 90, 135, 180]) {
-              if (Math.abs(deg - snap) < 2.2) {
-                deg = snap;
-                break;
-              }
+              if (Math.abs(deg - snap) < 2.2) { deg = snap; break; }
             }
           }
           b.rotation = Math.round(deg);
-          const slider = document.getElementById("editorShapeRotationSlider");
-          const valEl = document.getElementById("editorRotationVal");
+          const slider = document.getElementById("editorShapeRotationSlider"), valEl = document.getElementById("editorRotationVal");
           if (slider) slider.value = b.rotation;
           if (valEl) valEl.textContent = `${b.rotation}°`;
           renderEditorSvgOverlay();
         } else if (canvasDragState && canvasDragState.mode === "resizeRect") {
-          const b = canvasDragState.box;
-          const ob = canvasDragState.origBox;
-          const aspect = canvasDragState.aspect || (16 / 9);
-          const rad = (ob.rotation * Math.PI) / 180;
-          const cos = Math.cos(rad);
-          const sin = Math.sin(rad);
-          const origCxIso = (ob.x + ob.w / 2) * aspect;
-          const origCy = ob.y + ob.h / 2;
-          const halfWIso = (ob.w * aspect) / 2;
-          const halfH = ob.h / 2;
-          const relX = pt.x * aspect - origCxIso;
-          const relY = pt.y - origCy;
-          const localPtrX = relX * cos + relY * sin;
-          const localPtrY = -relX * sin + relY * cos;
-          let minX = -halfWIso;
-          let maxX = halfWIso;
-          let minY = -halfH;
-          let maxY = halfH;
-          const minSizeIso = 1.0;
-          const corner = canvasDragState.corner;
+          const b = canvasDragState.box, ob = canvasDragState.origBox, aspect = canvasDragState.aspect || (16 / 9);
+          const rad = (ob.rotation * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+          const origCxIso = (ob.x + ob.w / 2) * aspect, origCy = ob.y + ob.h / 2, halfWIso = (ob.w * aspect) / 2, halfH = ob.h / 2;
+          const relX = pt.x * aspect - origCxIso, relY = pt.y - origCy;
+          const localPtrX = relX * cos + relY * sin, localPtrY = -relX * sin + relY * cos;
+          let minX = -halfWIso, maxX = halfWIso, minY = -halfH, maxY = halfH;
+          const minSizeIso = 1.0, corner = canvasDragState.corner;
           if (corner.includes("w")) minX = Math.min(maxX - minSizeIso, localPtrX);
           if (corner.includes("e")) maxX = Math.max(minX + minSizeIso, localPtrX);
           if (corner.includes("n")) minY = Math.min(maxY - minSizeIso, localPtrY);
           if (corner.includes("s")) maxY = Math.max(minY + minSizeIso, localPtrY);
-          const newLocalCx = (minX + maxX) / 2;
-          const newLocalCy = (minY + maxY) / 2;
-          const worldCxIso = origCxIso + (newLocalCx * cos - newLocalCy * sin);
-          const worldCy = origCy + (newLocalCx * sin + newLocalCy * cos);
+          const newLocalCx = (minX + maxX) / 2, newLocalCy = (minY + maxY) / 2;
+          const worldCxIso = origCxIso + (newLocalCx * cos - newLocalCy * sin), worldCy = origCy + (newLocalCx * sin + newLocalCy * cos);
           b.w = Math.max(0.8, (maxX - minX) / aspect);
           b.h = Math.max(0.8, maxY - minY);
           b.x = worldCxIso / aspect - b.w / 2;
@@ -2809,14 +2342,11 @@
     }
 
     // =========================================================
-    // FULL-RESOLUTION 97% WEBP IMAGE OPTIMIZATION (VARIANT B)
+    // FULL-RESOLUTION 97% WEBP IMAGE OPTIMIZATION
     // =========================================================
     function compressImageDataUrlToWebP97(dataUrl) {
       return new Promise((resolve) => {
-        if (!dataUrl || !dataUrl.startsWith("data:image")) {
-          resolve(dataUrl);
-          return;
-        }
+        if (!dataUrl || !dataUrl.startsWith("data:image")) { resolve(dataUrl); return; }
         const img = new Image();
         img.onload = () => {
           try {
@@ -2826,14 +2356,9 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             const webpUrl = canvas.toDataURL("image/webp", 0.97);
-            if (webpUrl && webpUrl.startsWith("data:image/webp") && webpUrl.length < dataUrl.length) {
-              resolve(webpUrl);
-            } else {
-              resolve(dataUrl);
-            }
-          } catch (e) {
-            resolve(dataUrl);
-          }
+            if (webpUrl && webpUrl.startsWith("data:image/webp") && webpUrl.length < dataUrl.length) resolve(webpUrl);
+            else resolve(dataUrl);
+          } catch (e) { resolve(dataUrl); }
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -2842,15 +2367,10 @@
 
     async function optimizeAllLoadedImages() {
       const btn = document.getElementById("btnOptimizeAllImages");
-      const allLists = [...questions, ...stagingQuestions];
-      const targets = allLists.filter(q => q.imageData && q.imageData.startsWith("data:image"));
-      if (targets.length === 0) {
-        showToast("No loaded images to optimize.");
-        return;
-      }
+      const targets = [...questions, ...stagingQuestions].filter(q => q.imageData && q.imageData.startsWith("data:image"));
+      if (targets.length === 0) { showToast("No loaded images to optimize."); return; }
       if (btn) btn.disabled = true;
-      let beforeBytes = 0;
-      let afterBytes = 0;
+      let beforeBytes = 0, afterBytes = 0;
       for (let i = 0; i < targets.length; i++) {
         const q = targets[i];
         beforeBytes += q.imageData.length;
@@ -2858,10 +2378,7 @@
         q.imageData = await compressImageDataUrlToWebP97(q.imageData);
         afterBytes += q.imageData.length;
       }
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "⚡ Optimize Images (97% WebP)";
-      }
+      if (btn) { btn.disabled = false; btn.textContent = "⚡ Optimize Images (97% WebP)"; }
       saveDraftToLocalStorage();
       loadEditorQuestion(editorQIdx, editorActiveList);
       const savedMB = Math.max(0, (beforeBytes - afterBytes) / (1024 * 1024)).toFixed(1);
@@ -2870,7 +2387,7 @@
     }
 
     // =========================================================
-    // IMAGE UPLOAD, EXPORT (LOCKED & EDITABLE) & RE-IMPORT
+    // IMAGE UPLOAD, EXPORT (GITHUB PAGES, LOCKED, EDITABLE) & RE-IMPORT
     // =========================================================
     function handleBulkEditorDrop(event) {
       event.preventDefault();
@@ -2885,11 +2402,7 @@
 
     function processBulkEditorFiles(files) {
       const imgs = files.filter(f => f.type.startsWith("image/"));
-      if (imgs.length === 0) {
-        showToast("Please select valid image files.");
-        return;
-      }
-
+      if (imgs.length === 0) { showToast("Please select valid image files."); return; }
       let pending = imgs.length;
       imgs.forEach(file => {
         const reader = new FileReader();
@@ -2899,8 +2412,10 @@
           const existingStaging = stagingQuestions.find(q => (q.expectedFilename || "").toLowerCase() === file.name.toLowerCase());
           if (existingFinal && !existingFinal.imageData) {
             existingFinal.imageData = dataUrl;
+            existingFinal.expectedFilename = file.name;
           } else if (existingStaging && !existingStaging.imageData) {
             existingStaging.imageData = dataUrl;
+            existingStaging.expectedFilename = file.name;
           } else {
             stagingQuestions.push({
               id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -2922,11 +2437,8 @@
           pending -= 1;
           if (pending === 0) {
             saveDraftToLocalStorage();
-            if (stagingQuestions.length > 0) {
-              loadEditorQuestion(stagingQuestions.length - 1, "staging");
-            } else {
-              loadEditorQuestion(editorQIdx, "final");
-            }
+            if (stagingQuestions.length > 0) loadEditorQuestion(stagingQuestions.length - 1, "staging");
+            else loadEditorQuestion(editorQIdx, "final");
             showToast(`Uploaded & optimized ${imgs.length} scan(s) (97% full-res WebP).`);
           }
         };
@@ -2963,29 +2475,19 @@
       if (startPos === -1) return null;
       const arrayStart = text.indexOf("[", startPos);
       if (arrayStart === -1) return null;
-      let depth = 0;
-      let inString = false;
-      let escape = false;
+      let depth = 0, inString = false, escape = false;
       for (let i = arrayStart; i < text.length; i++) {
         const ch = text[i];
         if (inString) {
-          if (escape) {
-            escape = false;
-          } else if (ch === "\\") {
-            escape = true;
-          } else if (ch === '"') {
-            inString = false;
-          }
+          if (escape) escape = false;
+          else if (ch === "\\") escape = true;
+          else if (ch === '"') inString = false;
         } else {
-          if (ch === '"') {
-            inString = true;
-          } else if (ch === "[") {
-            depth++;
-          } else if (ch === "]") {
+          if (ch === '"') inString = true;
+          else if (ch === "[") depth++;
+          else if (ch === "]") {
             depth--;
-            if (depth === 0) {
-              return text.slice(arrayStart, i + 1);
-            }
+            if (depth === 0) return text.slice(arrayStart, i + 1);
           }
         }
       }
@@ -2996,13 +2498,10 @@
       const sortedFinal = sortQuestionsAlphabetically(questions);
       const docClone = document.documentElement.cloneNode(true);
 
-      // Remove any injected host scripts/styles if exported from a preview environment
       docClone.querySelectorAll('[data-bard-client-injected="true"]').forEach(el => el.remove());
 
-      const clonedExamView = docClone.querySelector("#examView");
-      const clonedStart = docClone.querySelector("#examStartScreen");
-      const clonedActive = docClone.querySelector("#examActiveScreen");
-      const clonedResults = docClone.querySelector("#examResultsScreen");
+      const clonedExamView = docClone.querySelector("#examView"), clonedStart = docClone.querySelector("#examStartScreen");
+      const clonedActive = docClone.querySelector("#examActiveScreen"), clonedResults = docClone.querySelector("#examResultsScreen");
       const clonedEditor = docClone.querySelector("#editorView");
 
       if (clonedExamView) clonedExamView.classList.remove("hidden");
@@ -3021,7 +2520,6 @@
       const clonedNameInput = docClone.querySelector("#operatorNameInput");
       if (clonedNameInput) clonedNameInput.setAttribute("value", "");
 
-      // Strip redundant empty points[] on rectangles; if useExternalImages is true, strip Base64 imageData
       const compactQuestions = sortedFinal.map(q => ({
         ...q,
         imageData: useExternalImages ? "" : (q.imageData || ""),
@@ -3037,73 +2535,46 @@
         dataScript.textContent = `\n    const IS_LOCKED_OPERATOR_EXAM = ${lockForOperator ? "true" : "false"};\n    const USE_EXTERNAL_IMAGES_FOLDER = ${useExternalImages ? "true" : "false"};\n    const EXAM_QUESTIONS_LIMIT = ${QUESTIONS_LIMIT};\n    const DISTRESS_PALETTE = ${JSON.stringify(DISTRESS_PALETTE)};\n    const SOP_DISTRESS_DEFINITIONS = ${JSON.stringify(SOP_DISTRESS_DEFINITIONS)};\n    window.CALIBRATION_QUESTIONS = ${JSON.stringify(compactQuestions)};\n  `;
       }
 
-      return {
-        html: "<!DOCTYPE html>\n" + docClone.outerHTML,
-        count: compactQuestions.length
-      };
+      return { html: "<!DOCTYPE html>\n" + docClone.outerHTML, count: compactQuestions.length };
     }
 
     function exportGitHubPagesIndexHTML() {
       try {
         const { html, count } = buildCleanExportDocument(true, true);
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "index.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "index.html";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-
         const kb = Math.round(blob.size / 1024);
-        showToast(`Exported GitHub Pages index.html (${count} frames, ${kb} KB)! Upload it alongside your "images/" folder.`);
-      } catch (err) {
-        console.error(err);
-        showToast("Export failed. Check console for details.");
-      }
+        showToast(`Exported GitHub Pages index.html (${count} frames, ${kb} KB)! Upload alongside your "images/" folder.`);
+      } catch (err) { console.error(err); showToast("Export failed."); }
     }
 
     function exportLockedOperatorExamHTML() {
       try {
         const { html, count } = buildCleanExportDocument(true, false);
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "AVALON_Roadscan_QA_Calibration.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "AVALON_Roadscan_QA_Calibration.html";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-
         const mb = (blob.size / (1024 * 1024)).toFixed(1);
         showToast(`Exported locked operator test (${count} frames, ${mb} MB)!`);
-      } catch (err) {
-        console.error(err);
-        showToast("Export failed. Check console for details.");
-      }
+      } catch (err) { console.error(err); showToast("Export failed."); }
     }
 
     function exportEditableProjectHTML() {
       try {
         const { html, count } = buildCleanExportDocument(false, false);
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "AVALON_Roadscan_QA_Editable_Project.html";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = "AVALON_Roadscan_QA_Editable_Project.html";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-
         const mb = (blob.size / (1024 * 1024)).toFixed(1);
         showToast(`Exported editable co-editor project (${count} frames, ${mb} MB)!`);
-      } catch (err) {
-        console.error(err);
-        showToast("Export failed. Check console for details.");
-      }
+      } catch (err) { console.error(err); showToast("Export failed."); }
     }
 
     function importSavedExamHTML(event) {
@@ -3114,26 +2585,15 @@
         try {
           const text = String(e.target.result || "");
           const rawJson = extractJsonArrayAfterMarker(text, "window.CALIBRATION_QUESTIONS");
-          if (!rawJson) {
-            showToast("Could not find CALIBRATION_QUESTIONS in this HTML file.");
-            return;
-          }
-
+          if (!rawJson) { showToast("Could not find CALIBRATION_QUESTIONS in this HTML file."); return; }
           const parsedQuestions = JSON.parse(rawJson);
-          if (!Array.isArray(parsedQuestions) || parsedQuestions.length === 0) {
-            showToast("No questions found inside the uploaded HTML file.");
-            return;
-          }
-
+          if (!Array.isArray(parsedQuestions) || parsedQuestions.length === 0) { showToast("No questions found inside the uploaded HTML file."); return; }
           questions = sortQuestionsAlphabetically(normalizeQuestions(parsedQuestions));
           stagingQuestions = [];
           saveDraftToLocalStorage();
           loadEditorQuestion(0, "final");
-          showToast(`Loaded ${questions.length} frames from ${file.name}! Click "Optimize Images (97% WebP)" if needed.`);
-        } catch (err) {
-          console.error(err);
-          showToast("Error parsing saved HTML file.");
-        }
+          showToast(`Loaded ${questions.length} frames from ${file.name}!`);
+        } catch (err) { console.error(err); showToast("Error parsing saved HTML file."); }
       };
       reader.readAsText(file);
       event.target.value = "";
