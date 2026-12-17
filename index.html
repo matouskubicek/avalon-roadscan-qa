@@ -116,7 +116,7 @@
   </header>
 
   <!-- Floating Toast Message Box -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 max-w-md bg-[#111827] border border-[#06b6d4] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 max-w-md bg-[#111827] border border-[#06b6d4] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 hidden">
     <span class="w-2.5 h-2.5 rounded-full bg-[#06b6d4] shrink-0"></span>
     <p id="toastText" class="text-xs sm:text-sm font-medium">Loaded 50 frames from AVALON_Roadscan_QA_Calibration_A.html!</p>
   </div>
@@ -301,6 +301,7 @@
   <script id="calibration-data-script">
     const IS_LOCKED_OPERATOR_EXAM = true;
     const USE_EXTERNAL_IMAGES_FOLDER = true;
+    const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwO8U7R3s3e-jIueDidNnON_r1ofgIFSEisuHyA2LXiBaRh1Q-r21fH0z1t-rWswTwxuQ/exec";
     const EXAM_QUESTIONS_LIMIT = 20;
     const DISTRESS_PALETTE = [{"label":"Longitudinal crack","color":"#22d3ee"},{"label":"Transverse crack","color":"#e879f9"},{"label":"Alligator crack","color":"#6366f1"},{"label":"Corner crack","color":"#f59e0b"},{"label":"Rutting","color":"#60a5fa"},{"label":"Step formation","color":"#14b8a6"},{"label":"Subsidence / tilt","color":"#84cc16"},{"label":"Edge damage","color":"#f97316"},{"label":"Pothole / material loss","color":"#ef4444"},{"label":"Ravelling / bleeding","color":"#b45309"},{"label":"Open transverse joint","color":"#06b6d4"},{"label":"Open longitudinal joint","color":"#3b82f6"},{"label":"Good Asphalt (Do not annotate)","color":"#10b981"}];
     const SOP_DISTRESS_DEFINITIONS = [{"label":"Longitudinal crack","en":"Longitudinal crack — A crack whose main direction runs approximately parallel to the road/traffic direction (from 0 to 45 degrees). Annotate when the visible crack is predominantly aligned with the road axis and distinct from an intentionally designed open joint.","fr":"Longitudinal crack (Fissure longitudinale) — Fissure dont la direction principale est approximativement parallèle à l'axe de la route / au sens de la circulation (0 à 45°). À annoter lorsque la fissure est alignée avec l'axe de la route et se distingue d'un joint ouvert."},{"label":"Transverse crack","en":"Transverse crack — A crack whose main direction runs approximately across the road, substantially perpendicular to the traffic direction (45 to 90 degrees). Annotate when a discrete crack crosses all or part of the lane in the transverse direction.","fr":"Transverse crack (Fissure transversale) — Fissure dont la direction principale traverse la chaussée, sensiblement perpendiculaire au sens de la circulation (45 à 90°). À annoter lorsqu'une fissure traverse tout ou partie de la voie."},{"label":"Alligator crack","en":"Alligator crack — A group of interconnected cracks forming a network of small polygonal blocks resembling alligator skin. Annotate when several cracks are visibly connected into a mesh over an area.","fr":"Alligator crack (Faïençage) — Ensemble de fissures interconnectées formant un réseau de petits blocs polygonaux ressemblant à une peau d'alligator. À annoter lorsque plusieurs fissures forment un maillage sur une surface."},{"label":"Corner crack","en":"Corner crack — A crack that isolates or breaks off a corner of a slab or paving element by connecting two adjacent edges/joints near the corner.","fr":"Corner crack (Fissure d'angle) — Fissure qui isole ou détache l'angle d'une dalle ou d'un élément de pavage en reliant deux bords ou joints adjacents près du coin."},{"label":"Rutting","en":"Rutting — A longitudinal depression or channel in the wheel path caused by permanent deformation of the pavement profile along the direction of traffic, while the outer pavement edge remains intact.","fr":"Rutting (Orniérage) — Dépression longitudinale ou sillon dans les bandes de roulement causé par une déformation permanente du profil de la chaussée dans le sens de la circulation, tandis que le bord extérieur reste intact."},{"label":"Step formation","en":"Step formation — An abrupt local vertical level difference between adjacent pavement parts, slabs, or surfaces, creating a distinct step or discontinuity.","fr":"Step formation (Effet de marche) — Différence de niveau verticale locale et brusque entre deux parties de chaussée, dalles ou surfaces adjacentes, créant une marche nette."},{"label":"Subsidence / tilt","en":"Subsidence / tilt — A local area of pavement that has settled, sunk, or rotated, producing a depressed or tilted surface over an area (often toward the outer edge) rather than an isolated wheel-track rut.","fr":"Subsidence / tilt (Affaissement / Basculement) — Zone locale de la chaussée qui s'est tassée, enfoncée ou inclinée, produisant une surface affaissée ou basculée sur une étendue plutôt qu'un simple sillon."},{"label":"Edge damage","en":"Edge damage — Deterioration, break-off, loss of material, or cracking physically located at the exposed pavement edge/boundary (within 20–30 cm of the edge).","fr":"Edge damage (Dégradation de bord) — Détérioration, cassure, perte de matériau ou fissuration concentrée au niveau du bord exposé de la chaussée (20 à 30 cm depuis le bord)."},{"label":"Pothole / material loss","en":"Pothole / material loss — A local cavity or clearly defined area where pavement material has been lost, leaving a distinct depression, hole, or exposed underlying material.","fr":"Pothole / material loss (Nid-de-poule / Arrachement) — Cavité locale ou zone clairement délimitée où le matériau de chaussée a disparu, laissant un creux, un trou ou une mise à nu de la couche sous-jacente."},{"label":"Ravelling / bleeding","en":"Ravelling / bleeding — Progressive loss of aggregate particles leaving a rough, pitted texture (ravelling), or excess bituminous binder rising to the surface forming a smooth, dark, shiny film (bleeding) without a deep cavity.","fr":"Ravelling / bleeding (Plumage / Ressuage) — Départ progressif des granulats laissant une texture rugueuse et piquée (plumage), ou remontée d'un excès de liant bitumineux formant un film lisse, sombre et brillant (ressuage)."},{"label":"Open transverse joint","en":"Open transverse joint — An intentionally designed transverse construction or expansion joint running perpendicular to traffic that is visibly open, widened, unsealed, or spalled along its edges.","fr":"Open transverse joint (Joint transversal ouvert) — Joint transversal de construction ou de dilatation conçu intentionnellement, perpendiculaire à la circulation, visiblement ouvert, élargi ou dégarni."},{"label":"Open longitudinal joint","en":"Open longitudinal joint — An intentionally designed longitudinal joint running parallel to traffic between slabs or lanes that is visibly open, separated, or unsealed.","fr":"Open longitudinal joint (Joint longitudinal ouvert) — Joint longitudinal conçu intentionnellement, parallèle à la circulation entre dalles ou voies, visiblement ouvert, écarté ou dégarni."},{"label":"Good Asphalt (Do not annotate)","en":"Good Asphalt (Do not annotate) — Intact, undamaged pavement surface with no visible distresses. Road markings, shadows, tyre marks, wet spots, and camera stitching lines are not distresses.","fr":"Good Asphalt (Do not annotate) — Surface de chaussée intacte et sans dégradation visible. Les marquages au sol, ombres, traces de pneus, zones humides et lignes d'assemblage ne sont pas des dégradations."}];
@@ -1206,6 +1207,8 @@
       const passed = correctCount === total && total > 0;
       const bonusSuffix = totalBonus > 0 ? ` (+${totalBonus} ${totalBonus === 1 ? t.bonusPtLabel : t.bonusPtsLabel})` : "";
 
+      sendResultsToGoogleSheet(correctCount, total, pct, totalBonus, passed);
+
       const hero = document.getElementById("resultsHeroBanner"), bottomWrap = document.getElementById("resultsBottomRetakeWrap"), cardsWrap = document.getElementById("resultsCardsContainer");
       if (passed) {
         hero.className = "rounded-2xl p-6 sm:p-8 border border-emerald-500/50 bg-gradient-to-br from-[#111827] via-[#0f2922] to-[#111827] shadow-2xl";
@@ -1229,6 +1232,43 @@
         card.innerHTML = `<div class="flex flex-col sm:flex-row gap-4 items-start">${thumbSrc ? `<img src="${thumbSrc}" onclick="openLightboxWithSrc('${thumbSrc}', '${t.frame} #${idx + 1}')" class="w-full sm:w-48 h-32 object-cover rounded-xl border border-[#1e293b] cursor-zoom-in shrink-0" />` : `<div class="w-full sm:w-48 h-32 rounded-xl bg-[#0b1120] border border-[#1e293b] flex items-center justify-center text-xs font-mono text-slate-500 shrink-0">${escapeHTML(q.expectedFilename)}</div>`}<div class="flex-1 min-w-0 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-mono text-slate-400">${t.frame} #${idx + 1} (${escapeHTML(q.expectedFilename)})</span><div class="flex items-center gap-2">${res.bonusPoints > 0 ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-xs font-bold">★ +${res.bonusPoints}</span>` : ""}<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold ${res.isCorrect ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">${res.isCorrect ? t.correctBadge : t.incorrectBadge}</span></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]"><span class="block text-[10px] font-mono uppercase text-slate-400">${t.yourAnswer}</span><span class="font-bold ${res.isCorrect ? "text-emerald-300" : "text-rose-300"}">${escapeHTML(res.userSummary)}</span></div><div class="p-2.5 rounded-xl bg-[#0b1120] border border-[#1e293b]"><span class="block text-[10px] font-mono uppercase text-slate-400">${t.expectedAnswer}</span><span class="font-bold text-emerald-300">${escapeHTML(expectedStr)}</span></div></div>${res.conflictMessages && res.conflictMessages.length > 0 ? `<div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">${escapeHTML(res.conflictMessages.join("\n"))}</div>` : ""}<div class="p-3 rounded-xl bg-[#0b1120] border-l-4 ${res.isCorrect ? "border-emerald-500" : "border-amber-500"} text-xs text-slate-300 leading-relaxed whitespace-pre-line"><strong class="text-white">${t.qaRulePrefix}</strong> ${escapeHTML(getLocalizedExplanation(q))}</div></div></div>`;
         cardsWrap.appendChild(card);
       });
+    }
+
+    function sendResultsToGoogleSheet(correctCount, totalCount, scorePct, bonusPoints, passed) {
+      try {
+        if (typeof GOOGLE_SHEETS_WEBHOOK_URL === "undefined" || !GOOGLE_SHEETS_WEBHOOK_URL) return;
+        const sentKey = `${operatorName}_${attemptCounter}_${correctCount}_${totalCount}`;
+        if (window._lastSheetSentKey === sentKey) return;
+        window._lastSheetSentKey = sentKey;
+
+        const mistakes = examDeck
+          .filter(q => !examLockedResults[q.id] || !examLockedResults[q.id].isCorrect)
+          .map(q => {
+            const res = examLockedResults[q.id] || { userSummary: "—" };
+            const expected = q.type === "dragdrop"
+              ? (q.boxes || []).map((b, i) => `#${i + 1} ${b.label}`).join(", ")
+              : (q.correctList || []).join(" + ");
+            return `${q.expectedFilename}: [${res.userSummary}] (expected: ${expected})`;
+          })
+          .join(" | ");
+
+        fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            operatorName: operatorName || "Unknown",
+            attempt: attemptCounter,
+            scorePct,
+            correctCount,
+            totalCount,
+            bonusPoints,
+            passed,
+            lang: examLang,
+            mistakes
+          })
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     // =========================================================
@@ -2540,7 +2580,7 @@
 
       const dataScript = docClone.querySelector("#calibration-data-script");
       if (dataScript) {
-        dataScript.textContent = `\n    const IS_LOCKED_OPERATOR_EXAM = ${lockForOperator ? "true" : "false"};\n    const USE_EXTERNAL_IMAGES_FOLDER = ${useExternalImages ? "true" : "false"};\n    const EXAM_QUESTIONS_LIMIT = ${QUESTIONS_LIMIT};\n    const DISTRESS_PALETTE = ${JSON.stringify(DISTRESS_PALETTE)};\n    const SOP_DISTRESS_DEFINITIONS = ${JSON.stringify(SOP_DISTRESS_DEFINITIONS)};\n    window.CALIBRATION_QUESTIONS = ${JSON.stringify(compactQuestions)};\n  `;
+        dataScript.textContent = `\n    const IS_LOCKED_OPERATOR_EXAM = ${lockForOperator ? "true" : "false"};\n    const USE_EXTERNAL_IMAGES_FOLDER = ${useExternalImages ? "true" : "false"};\n    const GOOGLE_SHEETS_WEBHOOK_URL = ${JSON.stringify(typeof GOOGLE_SHEETS_WEBHOOK_URL !== "undefined" ? GOOGLE_SHEETS_WEBHOOK_URL : "")};\n    const EXAM_QUESTIONS_LIMIT = ${QUESTIONS_LIMIT};\n    const DISTRESS_PALETTE = ${JSON.stringify(DISTRESS_PALETTE)};\n    const SOP_DISTRESS_DEFINITIONS = ${JSON.stringify(SOP_DISTRESS_DEFINITIONS)};\n    window.CALIBRATION_QUESTIONS = ${JSON.stringify(compactQuestions)};\n  `;
       }
 
       return { html: "<!DOCTYPE html>\n" + docClone.outerHTML, count: compactQuestions.length };
